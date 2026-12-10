@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BOOK</title>
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOK — Social Site | luizabeth's.studios</title>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Syne, Space Grotesk, Archivo Black & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;500;700;900&family=Space+Grotesk:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  
-  <!-- Three.js for 3D Book canvas -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;500;600;700;900&family=Rubik+Spray+Paint&family=Space+Grotesk:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
     tailwind.config = {
@@ -27,12 +28,14 @@
             mono: ['Space Grotesk', 'monospace'],
             syne: ['Syne', 'sans-serif'],
             archivo: ['Archivo Black', 'sans-serif'],
+            graffiti: ['Rubik Spray Paint', 'cursive'],
           },
           colors: {
-            appbg: '#0a0a0a',
-            appcard: '#141414',
-            appgray: '#222222',
-            gridline: '#d1d5db',
+            blueberry: {
+              light: '#60a5fa',
+              DEFAULT: '#2563eb',
+              dark: '#1e3a8a',
+            }
           }
         }
       }
@@ -40,33 +43,148 @@
   </script>
 
   <style>
-    /* Estilo de la cuadrícula técnica */
+    /* Cuadrícula técnica editorial heredada de index.html */
     .bg-grid-pattern {
-      background-color: #f7f7f8;
+      background-color: var(--bg-main, #f7f7f8);
       background-image: 
-        linear-gradient(to right, rgba(0, 0, 0, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 0, 0, 0.08) 1px, transparent 1px),
-        linear-gradient(to right, rgba(0, 0, 0, 0.15) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 0, 0, 0.15) 1px, transparent 1px);
+        linear-gradient(to right, var(--grid-line-1, rgba(0, 0, 0, 0.06)) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-1, rgba(0, 0, 0, 0.06)) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-line-2, rgba(0, 0, 0, 0.12)) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-2, rgba(0, 0, 0, 0.12)) 1px, transparent 1px);
       background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+      transition: background-color 0.4s ease, color 0.3s ease;
     }
 
-    /* Ocultar barra de desplazamiento */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    /* Variables de los 6 temas visuales */
+    :root, [data-theme="light"] {
+      --bg-main: #f7f7f8;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-alt: #f4f4f5;
+      --text-main: #0a0a0a;
+      --text-muted: #52525b;
+      --border-main: rgba(0, 0, 0, 0.18);
+      --border-strong: #000000;
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+      --grid-line-1: rgba(0, 0, 0, 0.05);
+      --grid-line-2: rgba(0, 0, 0, 0.11);
+      --glass-blur: blur(10px);
     }
 
-    /* Marco limpio sin sombras ni filtros oscuros que opaquen la imagen */
-    .clean-vibe {
-      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.3);
-      background-color: #0d0d0d;
+    [data-theme="dark"] {
+      --bg-main: #18181b;
+      --surface: rgba(39, 39, 42, 0.92);
+      --surface-solid: #27272a;
+      --surface-alt: #1f1f23;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border-main: rgba(255, 255, 255, 0.16);
+      --border-strong: #52525b;
+      --accent: #60a5fa;
+      --accent-text: #09090b;
+      --grid-line-1: rgba(255, 255, 255, 0.04);
+      --grid-line-2: rgba(255, 255, 255, 0.09);
+      --glass-blur: blur(12px);
     }
 
-    /* Efecto de bordes para la caja de Info & Guía de uso */
+    [data-theme="black"] {
+      --bg-main: #000000;
+      --surface: rgba(12, 12, 12, 0.95);
+      --surface-solid: #0a0a0a;
+      --surface-alt: #141414;
+      --text-main: #ffffff;
+      --text-muted: #8e8e93;
+      --border-main: rgba(255, 255, 255, 0.2);
+      --border-strong: #ffffff;
+      --accent: #3b82f6;
+      --accent-text: #ffffff;
+      --grid-line-1: rgba(255, 255, 255, 0.05);
+      --grid-line-2: rgba(255, 255, 255, 0.12);
+      --glass-blur: blur(12px);
+    }
+
+    [data-theme="purple"] {
+      --bg-main: #150b24;
+      --surface: rgba(35, 19, 61, 0.92);
+      --surface-solid: #23133d;
+      --surface-alt: #1b0e30;
+      --text-main: #f3e8ff;
+      --text-muted: #c084fc;
+      --border-main: rgba(192, 132, 252, 0.28);
+      --border-strong: #a855f7;
+      --accent: #c084fc;
+      --accent-text: #150b24;
+      --grid-line-1: rgba(192, 132, 252, 0.07);
+      --grid-line-2: rgba(192, 132, 252, 0.15);
+      --glass-blur: blur(12px);
+    }
+
+    [data-theme="cherry"] {
+      --bg-main: #23070e;
+      --surface: rgba(56, 12, 24, 0.92);
+      --surface-solid: #380c18;
+      --surface-alt: #2b0912;
+      --text-main: #ffe4e6;
+      --text-muted: #fda4af;
+      --border-main: rgba(251, 113, 133, 0.28);
+      --border-strong: #fb7185;
+      --accent: #f43f5e;
+      --accent-text: #ffffff;
+      --grid-line-1: rgba(251, 113, 133, 0.07);
+      --grid-line-2: rgba(251, 113, 133, 0.15);
+      --glass-blur: blur(12px);
+    }
+
+    /* Frutiger Aero de tonos verdes suaves y reflejos cristalinos */
+    [data-theme="aero"] {
+      --bg-main: #dff7ea;
+      --surface: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(214,249,230,0.78) 100%);
+      --surface-solid: #ecfdf5;
+      --surface-alt: #d1fae5;
+      --text-main: #064e3b;
+      --text-muted: #047857;
+      --border-main: rgba(16, 185, 129, 0.35);
+      --border-strong: #059669;
+      --accent: #10b981;
+      --accent-text: #ffffff;
+      --grid-line-1: rgba(16, 185, 129, 0.08);
+      --grid-line-2: rgba(52, 211, 153, 0.18);
+      --glass-blur: blur(16px);
+    }
+
+    [data-theme="aero"] .aero-gloss {
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), 0 8px 24px rgba(16, 185, 129, 0.16);
+      background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(220,252,231,0.78) 52%, rgba(187,247,208,0.85) 100%) !important;
+    }
+
+    .theme-surface {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border-main);
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .theme-surface-solid {
+      background-color: var(--surface-solid);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .theme-border-strong {
+      border-color: var(--border-strong);
+    }
+
+    .theme-muted {
+      color: var(--text-muted);
+    }
+
+    .theme-accent-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Esquinas técnicas tipo visor editorial */
     .corner-bracket {
       position: relative;
     }
@@ -77,7 +195,8 @@
       left: -6px;
       font-size: 14px;
       line-height: 1;
-      color: #000;
+      color: var(--text-main);
+      font-family: 'Space Grotesk', monospace;
     }
     .corner-bracket::after {
       content: "┐";
@@ -86,7 +205,8 @@
       right: -6px;
       font-size: 14px;
       line-height: 1;
-      color: #000;
+      color: var(--text-main);
+      font-family: 'Space Grotesk', monospace;
     }
     .corner-bracket-bottom::before {
       content: "└";
@@ -95,7 +215,8 @@
       left: -6px;
       font-size: 14px;
       line-height: 1;
-      color: #000;
+      color: var(--text-main);
+      font-family: 'Space Grotesk', monospace;
     }
     .corner-bracket-bottom::after {
       content: "┘";
@@ -104,1554 +225,1542 @@
       right: -6px;
       font-size: 14px;
       line-height: 1;
-      color: #000;
+      color: var(--text-main);
+      font-family: 'Space Grotesk', monospace;
     }
 
-    /* Transición suave para menú */
-    .side-menu-drawer {
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Animación suave de flotación para la Blueberry Pixel Art */
+    @keyframes pixelFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .animate-pixel-float {
+      animation: pixelFloat 2.8s ease-in-out infinite;
     }
 
-    /* Transición suave del banner cinemático */
-    .slide-img {
-      transition: opacity 0.5s ease-in-out, transform 0.5s ease-out;
-      user-select: none;
-      -webkit-user-drag: none;
+    /* Animación del grafiti borroso armándose en el fondo de carga (20 segundos) */
+    @keyframes graffitiAssemble {
+      0% {
+        opacity: 0;
+        filter: blur(26px);
+        transform: scale(0.9) rotate(-3deg);
+        letter-spacing: 0.28em;
+      }
+      50% {
+        opacity: 0.35;
+        filter: blur(12px);
+        transform: scale(1.02) rotate(1deg);
+        letter-spacing: 0.08em;
+      }
+      100% {
+        opacity: 0.24;
+        filter: blur(7px);
+        transform: scale(1) rotate(-1deg);
+        letter-spacing: 0.04em;
+      }
+    }
+    .graffiti-bg-layer {
+      animation: graffitiAssemble 18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseSpray {
+      0%, 100% { transform: scale(1); opacity: 0.28; }
+      50% { transform: scale(1.08); opacity: 0.42; }
+    }
+    .spray-blob {
+      animation: pulseSpray 4s ease-in-out infinite;
+    }
+
+    /* Scrollbar minimalista */
+    .thin-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(120, 120, 128, 0.35);
+      border-radius: 9999px;
+    }
+
+    #worldCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
     }
   </style>
 </head>
-<body class="bg-[#f7f7f8] text-black font-sans antialiased selection:bg-black selection:text-white">
+<body data-theme="light" class="bg-grid-pattern font-sans antialiased h-screen overflow-hidden flex flex-col" style="color: var(--text-main);">
 
-  <!-- ==========================================
-       BARRA DE NAVEGACIÓN SUPERIOR (TOP NAVBAR)
-  =========================================== -->
-  <header class="fixed top-0 left-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-black/10 px-4 md:px-8 py-3 flex items-center justify-between">
+  <!-- =========================================================================
+       1. PANTALLA DE CARGA (20 SEGUNDOS + GRAFFITI BORROSO + PIXEL BLUEBERRY)
+  ========================================================================== -->
+  <div id="loadingScreen" class="fixed inset-0 z-50 bg-[#f7f7f8] text-black flex flex-col items-center justify-center p-6 transition-opacity duration-700">
     
-    <!-- Menú Hamburguesa de 2 líneas (Izquierda) -->
-    <div class="flex items-center gap-4">
-      <button id="menuBtn" onclick="toggleMenu()" class="group flex flex-col justify-center items-center w-8 h-8 focus:outline-none z-50 relative" aria-label="Abrir Menú">
-        <span id="line1" class="w-6 h-[2px] bg-black transition-all duration-300 transform origin-center translate-y-[-3px]"></span>
-        <span id="line2" class="w-6 h-[2px] bg-black transition-all duration-300 transform origin-center translate-y-[3px]"></span>
-      </button>
-      <span class="text-xs font-mono tracking-widest uppercase hidden sm:inline-block">MENU</span>
+    <!-- Fondo con grafiti borroso armándose -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none flex items-center justify-center select-none">
+      <div class="spray-blob absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-blue-500/30 blur-3xl -translate-x-24 -translate-y-12"></div>
+      <div class="spray-blob absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-indigo-600/25 blur-3xl translate-x-24 translate-y-16" style="animation-delay: 1.2s;"></div>
+      <div class="spray-blob absolute w-56 h-56 rounded-full bg-lime-400/25 blur-3xl translate-y-24" style="animation-delay: 0.6s;"></div>
+
+      <div class="graffiti-bg-layer text-center">
+        <span class="font-graffiti text-[7rem] sm:text-[12rem] md:text-[15rem] text-blue-900/60 leading-none block">
+          BOOK
+        </span>
+        <span class="font-graffiti text-3xl sm:text-5xl text-indigo-950/50 tracking-widest block -mt-4">
+          SOCIAL SITE
+        </span>
+      </div>
     </div>
 
-    <!-- LOGO CENTRAL -->
-    <div class="text-center">
-      <a href="#" class="font-archivo text-2xl tracking-tighter uppercase inline-block">
-        BOOK <span class="text-[10px] font-mono tracking-widest text-neutral-500 block -mt-2">LUIZABETH'S</span>
-      </a>
-    </div>
-
-    <!-- BUSCADOR Y CARRITO (Derecha) -->
-    <div class="flex items-center gap-3 md:gap-5">
-      <button id="navUserBtn" onclick="window.location.href='users.html'" class="flex items-center gap-2 bg-black text-white px-3.5 py-1.5 rounded-full text-xs font-mono hover:bg-neutral-800 transition-all"><i data-lucide="user" class="w-3.5 h-3.5"></i><span id="navUserLabel">ENTRAR</span></button>
-      <div class="relative hidden sm:flex items-center">
-        <input type="text" placeholder="Buscar libros, diarios..." class="w-40 lg:w-56 py-1.5 pl-4 pr-9 text-xs bg-transparent border border-black rounded-full focus:outline-none focus:ring-1 focus:ring-black transition-all">
-        <i data-lucide="search" class="w-3.5 h-3.5 absolute right-3 text-black"></i>
+    <!-- Contenido central nítido encima del grafiti borroso -->
+    <div class="relative z-10 flex flex-col items-center text-center max-w-sm w-full">
+      
+      <!-- Blueberry hecha con píxeles flotando suavemente (Único ícono de Blueberry) -->
+      <div class="animate-pixel-float mb-5 drop-shadow-[0_12px_18px_rgba(37,99,235,0.28)]">
+        <svg width="92" height="92" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+          <rect x="7" y="1" width="2" height="1" fill="#166534"/>
+          <rect x="9" y="1" width="3" height="1" fill="#4ade80"/>
+          <rect x="8" y="2" width="4" height="1" fill="#22c55e"/>
+          <rect x="5" y="2" width="2" height="1" fill="#15803d"/>
+          <rect x="6" y="3" width="3" height="1" fill="#16a34a"/>
+          <rect x="5" y="4" width="6" height="1" fill="#090d1a"/>
+          <rect x="3" y="5" width="2" height="1" fill="#090d1a"/>
+          <rect x="11" y="5" width="2" height="1" fill="#090d1a"/>
+          <rect x="2" y="6" width="1" height="6" fill="#090d1a"/>
+          <rect x="13" y="6" width="1" height="6" fill="#090d1a"/>
+          <rect x="3" y="12" width="2" height="1" fill="#090d1a"/>
+          <rect x="11" y="12" width="2" height="1" fill="#090d1a"/>
+          <rect x="5" y="13" width="6" height="1" fill="#090d1a"/>
+          <rect x="5" y="5" width="6" height="8" fill="#2563eb"/>
+          <rect x="3" y="6" width="10" height="6" fill="#2563eb"/>
+          <rect x="4" y="11" width="8" height="1" fill="#1e3a8a"/>
+          <rect x="5" y="12" width="6" height="1" fill="#1e3a8a"/>
+          <rect x="11" y="7" width="2" height="4" fill="#1d4ed8"/>
+          <rect x="7" y="5" width="2" height="1" fill="#090d1a"/>
+          <rect x="6" y="6" width="1" height="1" fill="#090d1a"/>
+          <rect x="9" y="6" width="1" height="1" fill="#090d1a"/>
+          <rect x="7" y="6" width="2" height="1" fill="#93c5fd"/>
+          <rect x="4" y="7" width="1" height="2" fill="#ffffff"/>
+          <rect x="5" y="6" width="1" height="1" fill="#bfdbfe"/>
+        </svg>
       </div>
 
-      <a href="tienda.html" class="relative p-1.5 hover:bg-black/5 rounded-full transition-colors" aria-label="Carrito">
-        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-        <span class="absolute -top-1 -right-1 bg-black text-white text-[9px] font-mono w-4 h-4 rounded-full flex items-center justify-center">0</span>
+      <!-- Texto "Espera un poco..." cambiando en varios idiomas -->
+      <div class="min-h-[36px] flex items-center justify-center">
+        <p id="loadingPhrase" class="font-mono text-base sm:text-lg font-bold tracking-tight text-black transition-opacity duration-300">
+          Espera un poco...
+        </p>
+      </div>
+
+      <!-- Barra de progreso de 20 segundos -->
+      <div class="w-52 h-1.5 bg-black/10 rounded-full overflow-hidden mt-3 border border-black/20">
+        <div id="loadingBar" class="h-full bg-black rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <span id="loadingTimerLabel" class="font-mono text-[10px] uppercase tracking-widest text-neutral-500 mt-3">
+        PREPARANDO SALAS · 20s
+      </span>
+      <span class="font-mono text-[10px] uppercase tracking-widest text-neutral-400 mt-1">
+        BOOK / SOCIAL SITE — LUIZABETH'S.STUDIOS
+      </span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. MODAL AMABLE DE REGISTRO / CREAR CUENTA (CON ÍCONO PIXEL BLUEBERRY)
+  ========================================================================== -->
+  <div id="welcomeModal" class="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="theme-surface-solid w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden relative font-sans max-h-[94vh] flex flex-col">
+      
+      <!-- Cabecera editorial con el mismo ícono de la blueberry en píxeles -->
+      <div class="p-5 sm:p-6 bg-neutral-950 text-white border-b border-black flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-mono text-[10px] tracking-widest uppercase text-neutral-400">BOOK · SOCIAL SITE</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+          </div>
+          <h2 class="font-syne text-lg sm:text-xl font-extrabold leading-snug tracking-tight">
+            ¡Hola! Llena tus datos para poder hacer amigos nuevos
+          </h2>
+        </div>
+
+        <!-- Mismo ícono Blueberry en píxeles -->
+        <div class="flex-shrink-0">
+          <svg class="w-14 h-14 drop-shadow-[0_4px_10px_rgba(59,130,246,0.45)]" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7" y="1" width="2" height="1" fill="#166534"/>
+            <rect x="9" y="1" width="3" height="1" fill="#4ade80"/>
+            <rect x="8" y="2" width="4" height="1" fill="#22c55e"/>
+            <rect x="5" y="2" width="2" height="1" fill="#15803d"/>
+            <rect x="6" y="3" width="3" height="1" fill="#16a34a"/>
+            <rect x="5" y="4" width="6" height="1" fill="#090d1a"/>
+            <rect x="3" y="5" width="2" height="1" fill="#090d1a"/>
+            <rect x="11" y="5" width="2" height="1" fill="#090d1a"/>
+            <rect x="2" y="6" width="1" height="6" fill="#090d1a"/>
+            <rect x="13" y="6" width="1" height="6" fill="#090d1a"/>
+            <rect x="3" y="12" width="2" height="1" fill="#090d1a"/>
+            <rect x="11" y="12" width="2" height="1" fill="#090d1a"/>
+            <rect x="5" y="13" width="6" height="1" fill="#090d1a"/>
+            <rect x="5" y="5" width="6" height="8" fill="#2563eb"/>
+            <rect x="3" y="6" width="10" height="6" fill="#2563eb"/>
+            <rect x="4" y="11" width="8" height="1" fill="#1e3a8a"/>
+            <rect x="5" y="12" width="6" height="1" fill="#1e3a8a"/>
+            <rect x="11" y="7" width="2" height="4" fill="#1d4ed8"/>
+            <rect x="7" y="5" width="2" height="1" fill="#090d1a"/>
+            <rect x="6" y="6" width="1" height="1" fill="#090d1a"/>
+            <rect x="9" y="6" width="1" height="1" fill="#090d1a"/>
+            <rect x="7" y="6" width="2" height="1" fill="#93c5fd"/>
+            <rect x="4" y="7" width="1" height="2" fill="#ffffff"/>
+            <rect x="5" y="6" width="1" height="1" fill="#bfdbfe"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Pestañas Crear Cuenta / Ya tengo cuenta -->
+      <div class="flex border-b border-black/15 font-mono text-xs bg-neutral-100 text-black">
+        <button type="button" id="tabRegister" onclick="switchWelcomeTab('register')" class="flex-1 py-2.5 font-bold border-b-2 border-black text-black bg-white transition-all">
+          CREAR CUENTA
+        </button>
+        <button type="button" id="tabLogin" onclick="switchWelcomeTab('login')" class="flex-1 py-2.5 font-bold text-neutral-500 border-b-2 border-transparent hover:text-black transition-all">
+          YA TENGO CUENTA
+        </button>
+      </div>
+
+      <!-- Contenido de formularios -->
+      <div class="p-5 sm:p-6 overflow-y-auto thin-scroll">
+        <form id="registerForm" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Nombre *</label>
+              <input id="regNombre" type="text" required placeholder="Tu nombre"
+                class="w-full px-3 py-2 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Apellido *</label>
+              <input id="regApellido" type="text" required placeholder="Tu apellido"
+                class="w-full px-3 py-2 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Fecha de nacimiento *</label>
+              <input id="regNacimiento" type="date" required
+                class="w-full px-3 py-2 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Usuario o apodo *</label>
+              <input id="regApodo" type="text" maxlength="16" required placeholder="@apodo"
+                class="w-full px-3 py-2 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Correo electrónico *</label>
+            <input id="regCorreo" type="email" required placeholder="tu@correo.com"
+              class="w-full px-3 py-2 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500 transition-colors" />
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Contraseña *</label>
+            <input id="regPass" type="password" minlength="4" required placeholder="••••••••"
+              class="w-full px-3 py-2 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500 transition-colors" />
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="w-full py-3 theme-accent-btn font-mono text-xs uppercase tracking-widest rounded-full hover:opacity-90 transition-all shadow-md flex items-center justify-center gap-2 font-bold">
+              <span>Entrar a BOOK</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <p class="text-[11px] text-center theme-muted font-mono pt-1">
+            Entrarás como una personita en blanco lista para personalizarse ✨
+          </p>
+        </form>
+
+        <form id="loginForm" class="space-y-4 hidden">
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Correo o Usuario</label>
+            <input id="loginUser" type="text" required placeholder="tu@correo.com o @apodo"
+              class="w-full px-3.5 py-2.5 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Contraseña</label>
+            <input id="loginPass" type="password" required placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <button type="submit" class="w-full py-3 theme-accent-btn font-mono text-xs uppercase tracking-widest rounded-full hover:opacity-90 transition-all shadow-md font-bold">
+            Iniciar sesión
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       3. BARRA SUPERIOR DE NAVEGACIÓN (ESTÉTICA EDITORIAL BOOK + TEMAS)
+  ========================================================================== -->
+  <header class="w-full theme-surface aero-gloss border-b px-3 sm:px-6 md:px-8 py-2.5 flex items-start sm:items-center justify-between gap-2 z-30 flex-shrink-0">
+    
+    <!-- IZQUIERDA: Logo BOOK + Pixel Blueberry + Debajo "Seguro y confiable" -> info.html -->
+    <div class="flex flex-col items-start">
+      <div class="flex items-center gap-2">
+        <!-- Mismo ícono Blueberry en píxeles al lado de BOOK -->
+        <svg class="w-8 h-8 sm:w-9 sm:h-9 flex-shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+          <rect x="7" y="1" width="2" height="1" fill="#166534"/>
+          <rect x="9" y="1" width="3" height="1" fill="#4ade80"/>
+          <rect x="8" y="2" width="4" height="1" fill="#22c55e"/>
+          <rect x="5" y="2" width="2" height="1" fill="#15803d"/>
+          <rect x="6" y="3" width="3" height="1" fill="#16a34a"/>
+          <rect x="5" y="4" width="6" height="1" fill="#090d1a"/>
+          <rect x="3" y="5" width="2" height="1" fill="#090d1a"/>
+          <rect x="11" y="5" width="2" height="1" fill="#090d1a"/>
+          <rect x="2" y="6" width="1" height="6" fill="#090d1a"/>
+          <rect x="13" y="6" width="1" height="6" fill="#090d1a"/>
+          <rect x="3" y="12" width="2" height="1" fill="#090d1a"/>
+          <rect x="11" y="12" width="2" height="1" fill="#090d1a"/>
+          <rect x="5" y="13" width="6" height="1" fill="#090d1a"/>
+          <rect x="5" y="5" width="6" height="8" fill="#2563eb"/>
+          <rect x="3" y="6" width="10" height="6" fill="#2563eb"/>
+          <rect x="4" y="11" width="8" height="1" fill="#1e3a8a"/>
+          <rect x="5" y="12" width="6" height="1" fill="#1e3a8a"/>
+          <rect x="11" y="7" width="2" height="4" fill="#1d4ed8"/>
+          <rect x="7" y="5" width="2" height="1" fill="#090d1a"/>
+          <rect x="6" y="6" width="1" height="1" fill="#090d1a"/>
+          <rect x="9" y="6" width="1" height="1" fill="#090d1a"/>
+          <rect x="7" y="6" width="2" height="1" fill="#93c5fd"/>
+          <rect x="4" y="7" width="1" height="2" fill="#ffffff"/>
+          <rect x="5" y="6" width="1" height="1" fill="#bfdbfe"/>
+        </svg>
+
+        <a href="#" class="font-archivo text-2xl sm:text-3xl tracking-tighter uppercase leading-none">
+          BOOK
+        </a>
+        <span class="font-mono text-[9px] uppercase tracking-widest px-1.5 py-0.5 border border-current/25 rounded opacity-80 hidden xs:inline-block">
+          social site
+        </span>
+      </div>
+
+      <!-- Enlace directo a info.html debajo del logo a la izquierda -->
+      <a href="info.html" class="mt-1 inline-flex items-center gap-1 text-[11px] font-mono theme-muted hover:opacity-100 transition-opacity group">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500 group-hover:scale-110 transition-transform"></i>
+        <span class="underline decoration-current/40 underline-offset-2">Seguro y confiable</span>
       </a>
+    </div>
+
+    <!-- DERECHA: Selector de Tema | Sala + Online | Personalizarme | Cambiar Sala -->
+    <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+      
+      <!-- Selector de temas (Claro, Oscuro, Negro, Morado, Rojo Cereza, Frutiger Aero) -->
+      <div class="relative flex items-center">
+        <select id="themeSelector" onchange="applyTheme(this.value)" aria-label="Cambiar tema visual"
+          class="theme-surface-solid aero-gloss border rounded-full pl-2.5 pr-6 py-1.5 text-[11px] font-mono font-semibold focus:outline-none cursor-pointer shadow-sm">
+          <option value="light">☀️ Claro</option>
+          <option value="dark">🌙 Oscuro</option>
+          <option value="black">🖤 Negro</option>
+          <option value="purple">🔮 Morado</option>
+          <option value="cherry">🍒 Rojo Cereza</option>
+          <option value="aero">🫧 Frutiger Aero</option>
+        </select>
+      </div>
+
+      <!-- Indicador Sala & Online -->
+      <div class="flex items-center gap-1.5 theme-surface-solid aero-gloss border px-3 py-1.5 rounded-full text-xs font-mono shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="theme-muted hidden lg:inline">SALA:</span>
+        <span id="topRoomName" class="font-bold">Pradera Verde</span>
+        <span class="opacity-30">|</span>
+        <span id="topOnlineCount" class="font-semibold">4 online</span>
+      </div>
+
+      <!-- Botón Personalizarme (conectado para personalizacion.js) -->
+      <button id="btnOpenPersonalizar" onclick="openCustomizeModal()" class="inline-flex items-center gap-1.5 theme-accent-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition-all shadow-sm hover:opacity-90 active:scale-95">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Personalizarme</span>
+      </button>
+
+      <!-- Botón Seleccionar Sala Nueva -->
+      <button onclick="openRoomsModal()" class="inline-flex items-center gap-1.5 theme-surface-solid aero-gloss border px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition-all shadow-sm hover:opacity-85 active:scale-95">
+        <i data-lucide="door-open" class="w-3.5 h-3.5"></i>
+        <span>Cambiar sala</span>
+      </button>
+
     </div>
   </header>
 
-  <!-- ==========================================
-       MENÚ LATERAL (SIDE DRAWER)
-  =========================================== -->
-  <div id="sideMenu" class="fixed top-0 left-0 w-full sm:w-[380px] h-full bg-black text-white z-40 transform -translate-x-full side-menu-drawer pt-24 px-8 pb-10 flex flex-col justify-between shadow-2xl">
-    <div>
-      <div class="flex items-center justify-between border-b border-white/20 pb-4 mb-6">
-        <span class="text-xs font-mono text-neutral-400 uppercase tracking-widest">Navegación</span>
-        <button onclick="toggleMenu()" class="text-xs font-mono text-neutral-400 hover:text-white flex items-center gap-1">
-          <i data-lucide="x" class="w-4 h-4"></i> CERRAR
+  <!-- =========================================================================
+       4. ÁREA PRINCIPAL DEL MUNDO 2D (ESCENARIO CON ZOOM + CHAT PROXIMIDAD)
+  ========================================================================== -->
+  <main class="relative flex-1 w-full overflow-hidden">
+    
+    <!-- Lienzo 2D donde se renderiza el escenario de imagen con zoom y las personitas -->
+    <canvas id="worldCanvas"></canvas>
+
+    <!-- Controles de Zoom suave abajo a la izquierda -->
+    <div class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 flex flex-col gap-2">
+      <div class="inline-flex items-center gap-1 theme-surface aero-gloss border rounded-full p-1 shadow-md font-mono text-xs w-fit">
+        <button type="button" onclick="adjustZoom(-0.15)" class="w-7 h-7 rounded-full hover:bg-black/10 flex items-center justify-center font-bold" title="Alejar cámara">−</button>
+        <span id="zoomBadge" class="px-2 text-[11px] font-bold">100%</span>
+        <button type="button" onclick="adjustZoom(0.15)" class="w-7 h-7 rounded-full hover:bg-black/10 flex items-center justify-center font-bold" title="Acercar cámara">+</button>
+        <button type="button" onclick="resetZoom()" class="px-2 py-1 rounded-full hover:bg-black/10 text-[10px] theme-muted" title="Restablecer vista">Reset</button>
+      </div>
+
+      <div class="pointer-events-none hidden sm:flex flex-col gap-0.5 font-mono text-[10px] theme-muted theme-surface aero-gloss px-2.5 py-1.5 rounded-xl border">
+        <span>RUEDA DEL RATÓN O +/-: AGRANDA ESCENARIO Y PERSONAS</span>
+        <span>AGARRA LA CABECITA DE TU PERSONAJE PARA MOVERLO</span>
+        <span>ACÉRCATE A ALGUIEN PARA LEER LO QUE DICE (SI ESTÁ LEJOS VERÁS ...)</span>
+      </div>
+
+      <!-- Control para ajustar qué tan rápido o lento se mueve el personaje -->
+      <div class="inline-flex items-center gap-2 theme-surface aero-gloss border rounded-full px-3 py-1 shadow-md font-mono text-[10px] w-fit">
+        <span class="theme-muted uppercase font-bold">Velocidad:</span>
+        <input id="speedSlider" type="range" min="1.5" max="10" step="0.5" value="4.2" oninput="setPlayerSpeed(this.value)"
+          class="w-20 accent-blue-600 cursor-pointer" title="Ajustar velocidad de movimiento" />
+        <span id="speedValueLabel" class="font-bold min-w-[28px] text-right">4.2</span>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         VENTANA DE CHAT FLOTANTE COMPACTA (A LA DERECHA)
+    ======================================================================== -->
+    <aside id="floatingChatCard" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 w-[calc(100vw-1.5rem)] max-w-[310px] theme-surface aero-gloss border theme-border-strong rounded-2xl shadow-2xl z-20 flex flex-col overflow-hidden transition-all duration-300">
+      
+      <!-- Cabecera del chat flotante -->
+      <div class="px-3.5 py-2.5 bg-neutral-950 text-white flex items-center justify-between border-b border-black">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          <span class="font-mono text-xs font-bold tracking-wider uppercase">Chat Cercano</span>
+        </div>
+        <button type="button" onclick="toggleChatMinimize()" id="btnMinimizeChat" class="text-neutral-400 hover:text-white p-0.5 transition-colors" title="Minimizar / Expandir">
+          <i data-lucide="minus" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <nav class="space-y-4">
-        <a href="users.html" onclick="toggleMenu()" class="group flex items-center justify-between text-2xl font-bold tracking-tight hover:text-neutral-400 transition-colors">
-          <span>Ajustes</span>
-          <svg class="w-8 h-4 transform group-hover:translate-x-2 transition-transform" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="0" y1="10" x2="90" y2="10" />
-            <polygon points="85,4 98,10 85,16" fill="currentColor" />
-          </svg>
-        </a>
+      <!-- Cuerpo colapsable del chat -->
+      <div id="chatBodyWrapper" class="flex flex-col">
+        <div id="chatFeed" class="h-44 sm:h-52 p-3 overflow-y-auto thin-scroll space-y-2 text-xs">
+          <!-- Mensajes dinámicos -->
+        </div>
 
-        <a href="users.html" onclick="toggleMenu()" class="group flex items-center justify-between text-2xl font-bold tracking-tight hover:text-neutral-400 transition-colors">
-          <span>Mis libros</span>
-          <svg class="w-8 h-4 transform group-hover:translate-x-2 transition-transform" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="0" y1="10" x2="90" y2="10" />
-            <polygon points="85,4 98,10 85,16" fill="currentColor" />
-          </svg>
-        </a>
+        <!-- Emojis rápidos -->
+        <div class="px-2.5 py-1.5 border-t border-current/10 flex items-center gap-1">
+          <button type="button" onclick="sendQuickEmoji('🫐')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">🫐</button>
+          <button type="button" onclick="sendQuickEmoji('👋')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">👋</button>
+          <button type="button" onclick="sendQuickEmoji('✨')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">✨</button>
+          <button type="button" onclick="sendQuickEmoji('😂')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">😂</button>
+          <button type="button" onclick="sendQuickEmoji('🎨')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">🎨</button>
+        </div>
 
-        <a href="tienda.html" onclick="toggleMenu()" class="group flex items-center justify-between text-2xl font-bold tracking-tight hover:text-neutral-400 transition-colors">
-          <span>Tienda</span>
-          <svg class="w-8 h-4 transform group-hover:translate-x-2 transition-transform" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="0" y1="10" x2="90" y2="10" />
-            <polygon points="85,4 98,10 85,16" fill="currentColor" />
-          </svg>
-        </a>
+        <!-- Formulario de envío -->
+        <form id="chatSendForm" class="p-2 border-t border-current/15 flex items-center gap-1.5">
+          <input id="chatMessageInput" type="text" maxlength="90" autocomplete="off" placeholder="Habla y diviértete..."
+            class="flex-1 min-w-0 bg-black/5 border border-current/20 focus:border-blue-500 focus:outline-none rounded-full px-3 py-1.5 text-xs font-sans" />
+          <button type="submit" class="w-8 h-8 rounded-full theme-accent-btn flex items-center justify-center flex-shrink-0 transition-transform active:scale-90" aria-label="Enviar">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+      </div>
+    </aside>
 
-        <a href="app.html" onclick="toggleMenu()" class="group flex items-center justify-between text-2xl font-bold tracking-tight hover:text-neutral-400 transition-colors">
-          <span>App</span>
-          <svg class="w-8 h-4 transform group-hover:translate-x-2 transition-transform" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="0" y1="10" x2="90" y2="10" />
-            <polygon points="85,4 98,10 85,16" fill="currentColor" />
-          </svg>
-        </a>
+  </main>
 
-        <a href="tienda.html" onclick="toggleMenu()" class="group flex items-center justify-between text-2xl font-bold tracking-tight hover:text-neutral-400 transition-colors">
-          <span>Membresia</span>
-          <svg class="w-8 h-4 transform group-hover:translate-x-2 transition-transform" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="0" y1="10" x2="90" y2="10" />
-            <polygon points="85,4 98,10 85,16" fill="currentColor" />
-          </svg>
-        </a>
+  <!-- =========================================================================
+       5. MODAL CONTENEDOR DE PERSONALIZACIÓN (LISTO PARA personalizacion.js)
+  ========================================================================== -->
+  <div id="customizeModal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div id="customizeModalContainer" class="theme-surface-solid aero-gloss w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden">
+      <div class="p-4 bg-neutral-950 text-white flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] text-neutral-400 uppercase tracking-widest block">ESTUDIO DE PERSONAJE · BOOK</span>
+          <h3 class="font-syne text-lg font-bold">Personalizarme</h3>
+        </div>
+        <button onclick="closeCustomizeModal()" class="text-neutral-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
 
-        <a href="santuario.html" onclick="toggleMenu()" class="group flex items-center justify-between text-2xl font-bold tracking-tight hover:text-neutral-400 transition-colors">
-          <span>Grafiti</span>
-          <svg class="w-8 h-4 transform group-hover:translate-x-2 transition-transform" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="0" y1="10" x2="90" y2="10" />
-            <polygon points="85,4 98,10 85,16" fill="currentColor" />
-          </svg>
-        </a>
-
-        <a href="comunidad.html" onclick="toggleMenu()" class="group flex items-center justify-between text-2xl font-bold tracking-tight hover:text-neutral-400 transition-colors">
-          <span>Comunidad-biblioteca</span>
-          <svg class="w-8 h-4 transform group-hover:translate-x-2 transition-transform" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="0" y1="10" x2="90" y2="10" />
-            <polygon points="85,4 98,10 85,16" fill="currentColor" />
-          </svg>
-        </a>
-      </nav>
-    </div>
-
-    <div class="border-t border-white/20 pt-6 mt-6">
-      <div class="text-xs font-mono text-neutral-400">BOOK</div>
-      <div class="text-[10px] text-neutral-500 mt-1">Libros digitales</div>
+      <!-- Zona preparada para montar personalizacion.js -->
+      <div id="personalizacionMount" class="p-6 text-center space-y-3 font-mono text-xs">
+        <p class="theme-muted">Panel ampliado listo para conectar <strong>personalizacion.js</strong>.</p>
+        <button onclick="closeCustomizeModal()" class="px-5 py-2 theme-accent-btn rounded-full font-bold uppercase">
+          Volver a la sala
+        </button>
+      </div>
     </div>
   </div>
 
-  <div id="menuOverlay" onclick="toggleMenu()" class="fixed inset-0 bg-black/60 z-30 opacity-0 pointer-events-none transition-opacity duration-300"></div>
-
-  <!-- ==========================================
-       HERO SECTION (CON FONDO ESTILO IMG 4 & LIBRO 3D)
-  =========================================== -->
-  <section class="min-h-screen bg-grid-pattern pt-28 pb-16 px-4 md:px-12 flex flex-col justify-between relative overflow-hidden border-b border-black">
-    
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-7xl mx-auto w-full my-auto">
+  <!-- =========================================================================
+       6. MODAL: SELECCIONAR UNA SALA NUEVA
+  ========================================================================== -->
+  <div id="roomsModal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4">
+    <!-- max-h-[85vh] limita la altura al 85% de la pantalla -->
+    <!-- flex flex-col permite que el header quede fijo y solo scrollee la lista -->
+    <div class="theme-surface-solid aero-gloss w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
       
-      <!-- IZQUIERDA: Tipografía grande Movie / Book + Sign In + Selector -->
-      <div class="lg:col-span-6 z-10">
-        <div class="mb-4 inline-block px-2.5 py-1 bg-black text-white text-[10px] font-mono tracking-widest uppercase">
-          Edición Especial 2026
-        </div>
-        
-        <h1 class="font-archivo text-6xl md:text-8xl lg:text-9xl tracking-tighter leading-none mb-2 select-none uppercase">
-          <span id="heroCategoryText" class="block transition-all duration-300 transform">Movie</span>
-          <span class="block ml-12 md:ml-20 text-neutral-800">Book</span>
-        </h1>
-
-        <div class="mt-6">
-          <button id="heroSignInBtn" onclick="openAuthModal()" class="group inline-flex items-center gap-3 font-mono text-sm tracking-widest uppercase text-black hover:opacity-75 transition-opacity underline underline-offset-8 decoration-1">
-            <span>Sign in / Registrarse</span>
-            <i data-lucide="arrow-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
-          </button>
-        </div>
-
-        <div class="mt-12">
-          <p class="text-xs font-mono text-neutral-500 mb-3 tracking-widest uppercase">Cambiar categoría de libro:</p>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="setCategory('movie', 'Movie', 0x1a1a1a)" class="cat-btn bg-black text-white px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wide transition-all">movie</button>
-            <button onclick="setCategory('game', 'Game', 0x3b82f6)" class="cat-btn bg-white border border-black hover:bg-black hover:text-white px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wide transition-all">game</button>
-            <button onclick="setCategory('sport', 'Sport', 0x10b981)" class="cat-btn bg-white border border-black hover:bg-black hover:text-white px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wide transition-all">sport</button>
-            <button onclick="setCategory('music', 'Music', 0x8b5cf6)" class="cat-btn bg-white border border-black hover:bg-black hover:text-white px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wide transition-all">music</button>
-            <button onclick="setCategory('food', 'Food', 0xf59e0b)" class="cat-btn bg-white border border-black hover:bg-black hover:text-white px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wide transition-all">food</button>
-            <button onclick="setCategory('books', 'Books', 0xef4444)" class="cat-btn bg-white border border-black hover:bg-black hover:text-white px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wide transition-all">books</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- DERECHA: LIBRO INTERACTIVO 3D (THREE.JS) -->
-      <div class="lg:col-span-6 relative flex flex-col items-center justify-center">
-        <div class="w-full h-[360px] md:h-[450px] relative rounded-lg border border-black/20 bg-white/50 backdrop-blur-sm shadow-xl overflow-hidden cursor-grab active:cursor-grabbing">
-          <canvas id="threeCanvas" class="w-full h-full"></canvas>
-          
-          <div class="absolute bottom-3 left-4 right-4 flex justify-between items-center text-[10px] font-mono text-neutral-500 pointer-events-none">
-            <span>[ ARRASTRA PARA ROTAR EL LIBRO 3D ]</span>
-            <span id="bookLabel">CUBIERTA: MOVIE DIARY 2026</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <div class="max-w-7xl mx-auto w-full pt-8 flex justify-between items-center text-xs font-mono text-neutral-500 border-t border-black/10">
-      <span>FIG. 01 — ARCHIVO EDITORIAL</span>
-      <span>LUIZABETH'S.STUDIOS © 2026</span>
-    </div>
-  </section>
-
-  <!-- ==========================================
-       SECCIÓN 2: LIBRO DESTACADO + INFO & GUÍA DE USO
-  =========================================== -->
-  <section class="py-16 px-4 md:px-12 bg-white border-b border-black">
-    <div class="max-w-7xl mx-auto">
-      
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        
-        <div class="lg:col-span-8 flex flex-col md:flex-row gap-8 items-center">
-          <div class="w-full md:w-1/2 aspect-[3/4] bg-neutral-900 rounded-sm relative overflow-hidden shadow-2xl group">
-            <img src="amor.webp" alt="Diario de Cine y Amor" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-            <div class="absolute bottom-4 left-4 right-4 text-white font-mono text-xs">
-              <span class="bg-white text-black px-2 py-0.5 font-bold">Novedad</span>
-              <p class="mt-2 text-sm font-bold">Diario de Rodaje & Cinefilia</p>
-            </div>
-          </div>
-
-          <div class="w-full md:w-1/2 space-y-4">
-            <span class="text-xs font-mono tracking-widest text-neutral-500 uppercase">Serie Limitada</span>
-            <h2 class="text-2xl font-bold font-syne tracking-tight">Bitácora Personalizada para Historias, Guiones e Ideas.</h2>
-            <p class="text-sm text-neutral-600 leading-relaxed">
-              Diseñado en papel grueso de 120g con tapa dura mate. Espacio estructurado para registrar cada película, concepto visual, listas de producción y reflexiones diarias.
-            </p>
-
-            <div class="pt-4">
-              <a href="coleccion.html" class="group inline-flex items-center gap-4 text-base font-bold uppercase tracking-wider hover:opacity-75 transition-opacity">
-                <svg class="w-16 h-5 transform group-hover:translate-x-2 transition-transform" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <line x1="0" y1="10" x2="88" y2="10" />
-                  <polygon points="82,3 98,10 82,17" fill="currentColor" />
-                </svg>
-                <span>Mirar libros</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-4 flex justify-end">
-          <div class="border border-black p-6 bg-[#f9f9f9] max-w-sm w-full relative corner-bracket corner-bracket-bottom">
-            <div class="flex items-center justify-between border-b border-black/20 pb-3 mb-3">
-              <span class="font-mono text-xs font-bold uppercase tracking-widest">INFO E GUÍA DE USO</span>
-              <i data-lucide="compass" class="w-4 h-4"></i>
-            </div>
-            <ul class="text-xs space-y-2.5 font-mono text-neutral-700">
-              <li class="flex items-start gap-2">
-                <span class="font-bold">01.</span>
-                <span>Selecciona la plantilla de contenido según tu hábito creativo.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="font-bold">02.</span>
-                <span>Personaliza la paleta de color exterior y número de páginas.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="font-bold">03.</span>
-                <span>Publica digitalmente en la biblioteca comunitaria o recibe tu ejemplar impreso.</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==================================================================================== -->
-  <!--   SECCIÓN 3: VISUAL ATMOSPHERE / BANNERS EN CAMBIO CONSTANTE (CARRUSEL INTERACTIVO)  -->
-  <!-- ==================================================================================== -->
-
-  <section class="bg-neutral-950 py-12 border-b border-black overflow-hidden relative select-none">
-    <div class="max-w-7xl mx-auto px-4">
-      
-      <!-- Encabezado del Banner -->
-      <div class="text-xs font-mono text-neutral-300 mb-4 uppercase tracking-widest flex items-center justify-between flex-wrap gap-2">
-        <span class="flex items-center gap-2">
-          <i data-lucide="film" class="w-4 h-4 text-white"></i>
-          VISUAL ATMOSPHERE / BANNERS EN CAMBIO CONSTANTE (17 ESCENAS)
-        </span>
-        <div class="flex items-center gap-4">
-          <span id="slideCounter" class="font-mono text-[11px] text-neutral-400">01 / 17</span>
-          <span class="animate-pulse flex items-center gap-1 font-bold text-red-500">
-            <span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span> EN VIVO
-          </span>
-        </div>
-      </div>
-
-      <!-- Contenedor Principal del Slider Touch/Drag -->
-      <div id="sliderContainer" class="relative w-full h-[380px] sm:h-[540px] md:h-[620px] rounded-lg overflow-hidden border border-neutral-800 clean-vibe cursor-grab active:cursor-grabbing touch-pan-y flex items-center justify-center bg-black">
-        
-        <!-- Imagen Actual -->
-        <img id="cinematicSlide" 
-             src="amor.webp" 
-             alt="Visual Banner Atmosphere" 
-             class="slide-img w-full h-full object-contain max-h-full transition-all duration-500">
-        
-        <!-- Badge de Información sobre la escena actual -->
-        <div class="absolute top-4 left-4 z-10 font-mono text-xs text-white bg-black/85 px-3.5 py-2 rounded-md border border-white/20 flex items-center gap-2 pointer-events-none shadow-lg">
-          <span class="w-2 h-2 bg-emerald-400 rounded-full animate-ping"></span>
-          <span id="slideTitle" class="tracking-wide font-medium">SCENE #01 — 500 DAYS OF SUMMER</span>
-        </div>
-
-        <!-- Indicadores en MINIATURAS/PUNTOS -->
-        <div class="absolute bottom-4 left-4 right-20 sm:right-32 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 z-10 pointer-events-auto" id="slideDots">
-        </div>
-        
-        <!-- Botones de Navegación Manual -->
-        <div class="absolute bottom-4 right-4 flex items-center gap-2 z-20">
-          <button onclick="prevSlide()" class="w-10 h-10 bg-white/90 hover:bg-white text-black rounded-full border border-black/20 flex items-center justify-center transition-all hover:scale-110 active:scale-95 shadow-lg" aria-label="Anterior">
-            <i data-lucide="chevron-left" class="w-5 h-5"></i>
-          </button>
-          <button onclick="nextSlide()" class="w-10 h-10 bg-white/90 hover:bg-white text-black rounded-full border border-black/20 flex items-center justify-center transition-all hover:scale-110 active:scale-95 shadow-lg" aria-label="Siguiente">
-            <i data-lucide="chevron-right" class="w-5 h-5"></i>
-          </button>
-        </div>
-
-        <!-- Ayuda Visual Gestual -->
-        <div class="absolute top-4 right-4 hidden md:flex items-center gap-1.5 font-mono text-[10px] text-neutral-300 bg-black/80 px-2.5 py-1 rounded border border-white/10 pointer-events-none z-10">
-          <i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i>
-          <span>DESLIZA CON EL TOUCH / RATÓN</span>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==========================================
-       SECCIÓN 4: COLECCIÓN (TIRA DE IMÁGENES)
-  =========================================== -->
-  <section class="py-20 px-4 md:px-12 bg-[#f7f7f8] border-b border-black">
-    <div class="max-w-7xl mx-auto">
-      
-      <div class="mb-12">
-        <h2 class="font-archivo text-6xl sm:text-8xl lg:text-9xl uppercase tracking-tighter text-black">
-          Colección
-        </h2>
-        <p class="font-mono text-xs text-neutral-500 tracking-widest uppercase -mt-2">Catálogo Oficial de Series Limitadas</p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 border-y border-black divide-y sm:divide-y-0 sm:divide-x divide-black bg-white">
-        
-        <div class="p-6 flex flex-col justify-between group hover:bg-black hover:text-white transition-colors duration-300">
-          <div class="font-archivo text-3xl mb-4">1 —</div>
-          <div class="aspect-square bg-neutral-100 overflow-hidden mb-6 border border-black/10">
-            <img src="kill bill.webp" alt="Coleccion Kill Bill" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-          </div>
-          <div>
-            <span class="font-mono text-[10px] tracking-widest uppercase text-neutral-400 group-hover:text-neutral-300">Colección No. 01</span>
-            <h3 class="font-bold text-lg leading-tight mt-1">Kill Bill Action Journal</h3>
-          </div>
-        </div>
-
-        <div class="p-6 flex flex-col justify-between group hover:bg-black hover:text-white transition-colors duration-300">
-          <div class="font-archivo text-3xl mb-4">2 —</div>
-          <div class="aspect-square bg-neutral-100 overflow-hidden mb-6 border border-black/10">
-            <img src="bb.webp" alt="Coleccion Breaking Bad" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-          </div>
-          <div>
-            <span class="font-mono text-[10px] tracking-widest uppercase text-neutral-400 group-hover:text-neutral-300">Colección No. 02</span>
-            <h3 class="font-bold text-lg leading-tight mt-1">Chemistry Chronicles</h3>
-          </div>
-        </div>
-
-        <div class="p-6 flex flex-col justify-between group hover:bg-black hover:text-white transition-colors duration-300">
-          <div class="font-archivo text-3xl mb-4">3 —</div>
-          <div class="aspect-square bg-neutral-100 overflow-hidden mb-6 border border-black/10">
-            <img src="jfnf.webp" alt="Coleccion Call Me By Your Name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-          </div>
-          <div>
-            <span class="font-mono text-[10px] tracking-widest uppercase text-neutral-400 group-hover:text-neutral-300">Colección No. 03</span>
-            <h3 class="font-bold text-lg leading-tight mt-1">Cinema Romance</h3>
-          </div>
-        </div>
-
-        <div class="p-6 flex flex-col justify-between group hover:bg-black hover:text-white transition-colors duration-300">
-          <div class="font-archivo text-3xl mb-4">4 —</div>
-          <div class="aspect-square bg-neutral-100 overflow-hidden mb-6 border border-black/10">
-            <img src="jobe bellingham.webp" alt="Coleccion Sports Journal" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-          </div>
-          <div>
-            <span class="font-mono text-[10px] tracking-widest uppercase text-neutral-400 group-hover:text-neutral-300">Colección No. 04</span>
-            <h3 class="font-bold text-lg leading-tight mt-1">Athlete & Sports Diary</h3>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="mt-8 flex justify-end">
-        <a href="coleccion.html" class="group inline-flex items-center gap-4 text-sm md:text-base font-bold uppercase tracking-widest hover:opacity-75 transition-opacity">
-          <span>Ve más colecciones de libros</span>
-          <svg class="w-16 h-5 transform group-hover:translate-x-2 transition-transform" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="0" y1="10" x2="88" y2="10" />
-            <polygon points="82,3 98,10 82,17" fill="currentColor" />
-          </svg>
-        </a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==========================================
-       SECCIÓN 5: CREADO POR LUIZABETH'S.STUDIOS
-  =========================================== -->
-  <section class="py-20 px-4 md:px-12 bg-white border-b border-black">
-    <div class="max-w-7xl mx-auto">
-      
-      <div class="mb-12 border-b border-black pb-6">
-        <h2 class="font-archivo text-5xl md:text-7xl lg:text-8xl tracking-tighter uppercase">
-          Creado por
-        </h2>
-        <span class="font-syne text-2xl md:text-4xl text-neutral-700 tracking-tight block mt-1">
-          luizabeth's.studios
-        </span>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        
-        <div class="lg:col-span-4 space-y-4">
-          <div class="inline-block px-2 py-0.5 bg-neutral-200 text-neutral-800 font-mono text-[10px] font-bold uppercase">
-            Estudio Venezolano DE DISEÑO
-          </div>
-          <h3 class="font-bold text-xl font-syne">Pasión por la editorialidad, el objeto físico y la memoria visual.</h3>
-          <p class="text-sm text-neutral-600 leading-relaxed">
-            Fundada en Venezuela, <strong>luizabeth's.studios</strong> nace de la búsqueda de fusionar el minimalismo cinematográfico con herramientas de registro personal. Diseñamos diarios, libros de arte y experiencias digitales para creativos globales.
-          </p>
-          <div class="pt-2 font-mono text-xs text-neutral-500">
-            Caracas / Valencia, Venezuela — 2026
-          </div>
-        </div>
-
-        <div class="lg:col-span-5">
-          <div class="aspect-[4/3] bg-neutral-900 border border-black overflow-hidden relative shadow-xl">
-            <img src="Rediseño de logo(1).png" alt="Luizabeths Studios Workspace" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
-            <div class="absolute bottom-3 left-3 bg-black text-white font-mono text-[10px] px-2 py-1">
-              STUDIO ARCHIVE / VOL. 1
-            </div>
-          </div>
-        </div>
-
-        <!-- REDES SOCIALES CONFIGURADAS Y FUNCIONALES CON ENLACES DIRECTOS -->
-        <div class="lg:col-span-3 flex flex-col justify-center space-y-3">
-          <span class="font-mono text-xs text-neutral-500 uppercase tracking-widest mb-1">Compartir estudio:</span>
-          
-          <a href="https://www.instagram.com/luizabeths.studios/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 border border-black hover:bg-black hover:text-white transition-colors flex items-center justify-between font-mono text-xs group">
-            <span class="font-bold">INSTAGRAM</span>
-            <i data-lucide="instagram" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
-          </a>
-
-          <a href="https://www.tiktok.com/@luizabeths_studios" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 border border-black hover:bg-black hover:text-white transition-colors flex items-center justify-between font-mono text-xs group">
-            <span class="font-bold">TIKTOK</span>
-            <i data-lucide="video" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
-          </a>
-
-          <a href="https://www.youtube.com/@luizabeths_studios" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 border border-black hover:bg-black hover:text-white transition-colors flex items-center justify-between font-mono text-xs group">
-            <span class="font-bold">YOUTUBE</span>
-            <i data-lucide="youtube" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
-          </a>
-
-          <a href="https://es.pinterest.com/luizabethsstudios/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 border border-black hover:bg-black hover:text-white transition-colors flex items-center justify-between font-mono text-xs group">
-            <span class="font-bold">PINTEREST</span>
-            <i data-lucide="bookmark" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
-          </a>
-
-          <a href="https://x.com/luizabethss" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 border border-black hover:bg-black hover:text-white transition-colors flex items-center justify-between font-mono text-xs group">
-            <span class="font-bold">TWITTER / X</span>
-            <i data-lucide="twitter" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
-          </a>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==========================================
-       SECCIÓN 6: LIBROS DE LA COMUNIDAD
-  =========================================== -->
-  <section class="py-20 px-4 md:px-12 bg-neutral-200 border-b border-black" id="comunidad">
-    <div class="max-w-7xl mx-auto">
-      
-      <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-black/30 pb-6">
+      <!-- Cabecera fija -->
+      <div class="p-4 bg-neutral-950 text-white flex items-center justify-between flex-shrink-0">
         <div>
-          <span class="font-mono text-xs uppercase tracking-widest text-neutral-600 block mb-1">BIBLIOTECA ABIERTA</span>
-          <h2 class="font-archivo text-4xl sm:text-6xl uppercase tracking-tight text-black">
-            Libros de la comunidad
-          </h2>
+          <span class="font-mono text-[10px] text-neutral-400 uppercase tracking-widest block">EXPLORAR ESPACIOS</span>
+          <h3 class="font-syne text-lg font-bold">Selecciona una sala</h3>
         </div>
-        <p class="font-mono text-xs text-neutral-600 max-w-xs">
-          Publicaciones creadas y compartidas por nuestra red mundial de lectores y autores.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        
-        <div class="bg-white p-4 border border-black shadow-md flex flex-col justify-between group hover:-translate-y-1 transition-transform">
-          <div class="aspect-[3/4] bg-neutral-800 overflow-hidden mb-4 relative">
-            <img src="ara.webp" alt="Diario de Sombras" class="w-full h-full object-cover">
-            <span class="absolute top-2 right-2 bg-black text-white font-mono text-[9px] px-1.5 py-0.5">320 págs</span>
-          </div>
-          <div>
-            <h3 class="font-bold text-base font-syne">Cinema Meme & Cinema Spidey</h3>
-            <div class="flex items-center gap-2 mt-3 pt-3 border-t border-neutral-200">
-              <img src="super.webp" class="w-6 h-6 rounded-full object-cover border border-black">
-              <span class="font-mono text-xs text-neutral-700">@valeria_cine</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 border border-black shadow-md flex flex-col justify-between group hover:-translate-y-1 transition-transform">
-          <div class="aspect-[3/4] bg-neutral-800 overflow-hidden mb-4 relative">
-            <img src="coono.gif" alt="Bitacora Gamer" class="w-full h-full object-cover">
-            <span class="absolute top-2 right-2 bg-black text-white font-mono text-[9px] px-1.5 py-0.5">180 págs</span>
-          </div>
-          <div>
-            <h3 class="font-bold text-base font-syne">Detroit: Become Human & Cyber Journal</h3>
-            <div class="flex items-center gap-2 mt-3 pt-3 border-t border-neutral-200">
-              <img src="leon.webp" class="w-6 h-6 rounded-full object-cover border border-black">
-              <span class="font-mono text-xs text-neutral-700">@connor_rk800</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 border border-black shadow-md flex flex-col justify-between group hover:-translate-y-1 transition-transform">
-          <div class="aspect-[3/4] bg-neutral-800 overflow-hidden mb-4 relative">
-            <img src="jude bellingham😍😍.webp" alt="Bitacora Deportes" class="w-full h-full object-cover">
-            <span class="absolute top-2 right-2 bg-black text-white font-mono text-[9px] px-1.5 py-0.5">250 págs</span>
-          </div>
-          <div>
-            <h3 class="font-bold text-base font-syne">Football Diaries & Jude Stars</h3>
-            <div class="flex items-center gap-2 mt-3 pt-3 border-t border-neutral-200">
-              <img src="jobe bellingham.webp" class="w-6 h-6 rounded-full object-cover border border-black">
-              <span class="font-mono text-xs text-neutral-700">@bellingham_fan</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 border border-black shadow-md flex flex-col justify-between group hover:-translate-y-1 transition-transform">
-          <div class="aspect-[3/4] bg-neutral-800 overflow-hidden mb-4 relative">
-            <img src="uhdu.webp" alt="Logbook Atmosferico" class="w-full h-full object-cover">
-            <span class="absolute top-2 right-2 bg-black text-white font-mono text-[9px] px-1.5 py-0.5">200 págs</span>
-          </div>
-          <div>
-            <h3 class="font-bold text-base font-syne">Logbook de Fotografía & Escenas</h3>
-            <div class="flex items-center gap-2 mt-3 pt-3 border-t border-neutral-200">
-              <img src="pelea.webp" class="w-6 h-6 rounded-full object-cover border border-black">
-              <span class="font-mono text-xs text-neutral-700">@retro_dev</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="mt-8 flex justify-end">
-        <a href="comunidad.html" class="group inline-flex items-center gap-3 font-mono text-sm font-bold uppercase tracking-widest text-black">
-          <span>Ver más</span>
-          <i data-lucide="arrow-right" class="w-5 h-5 transform group-hover:translate-x-2 transition-transform"></i>
-        </a>
-      </div>
-
-      <div class="mt-12 bg-white p-6 md:p-8 border border-black max-w-4xl mx-auto space-y-3">
-        <h4 class="font-syne font-bold text-lg uppercase tracking-tight flex items-center gap-2">
-          <i data-lucide="book-open" class="w-5 h-5"></i>
-          ¿Cómo publicar tus propios diarios en BOOK?
-        </h4>
-        <p class="text-xs md:text-sm text-neutral-700 leading-relaxed font-sans">
-          Nuestra comunidad es un espacio abierto para compartir bitácoras de vida, cuadernos de rodaje, anotaciones culinarias y diarios de hábitos. Al finalizar la maquetación de tu libro personalizado en nuestra plataforma, puedes elegir la opción <strong>"Publicar en la Comunidad"</strong>. Tu obra obtendrá un código de archivo único y estará disponible para lectura en formato digital o para ser solicitada bajo demanda física.
-        </p>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==========================================
-       SECCIÓN 7: PERSONALIZA TUS IDEAS
-  =========================================== -->
-  <section class="py-20 px-4 md:px-12 bg-black text-white border-b border-neutral-800 text-center">
-    <div class="max-w-5xl mx-auto">
-      
-      <span class="font-mono text-xs text-neutral-400 tracking-widest uppercase block mb-2">EXPERIENCIA INTERACTIVA</span>
-      <h2 class="font-archivo text-4xl sm:text-6xl uppercase tracking-tight mb-8">
-        Personaliza tus ideas
-      </h2>
-
-      <div class="relative w-full max-w-3xl mx-auto aspect-video rounded-sm overflow-hidden border border-neutral-700 shadow-2xl bg-neutral-900 group">
-        <img src="bb.webp" alt="Video Demo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-        <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
-          <button onclick="playDemoVideo()" class="w-16 h-16 bg-white text-black rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-lg">
-            <i data-lucide="play" class="w-8 h-8 fill-black ml-1"></i>
-          </button>
-        </div>
-        <div class="absolute bottom-4 left-4 font-mono text-[11px] text-neutral-300">
-          PROCESO DE MAQUETACIÓN EN TIEMPO REAL
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==========================================
-       SECCIÓN 8: BUSCA TU PRÓXIMO BOOK IDEA
-  =========================================== -->
-  <section class="py-20 px-4 md:px-12 bg-[#f7f7f8] border-b border-black">
-    <div class="max-w-5xl mx-auto">
-      
-      <div class="max-w-2xl mb-10">
-        <span class="font-mono text-xs text-neutral-500 uppercase tracking-widest block mb-2">GENERADOR EDITORIAL</span>
-        <h2 class="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight leading-none text-black">
-          Busca tu próximo BOOK idea o deja que el destino lo elija
-        </h2>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        
-        <div class="bg-white p-5 border border-black rounded-3xl shadow-sm space-y-2">
-          <span class="font-mono text-xs text-neutral-500 uppercase block">01. Colección</span>
-          <select id="selCollection" class="w-full bg-neutral-100 border border-black rounded-full py-2 px-4 text-xs font-mono focus:outline-none">
-            <option value="cine">Cine</option>
-            <option value="libros">Libros</option>
-            <option value="música">Música</option>
-            <option value="juegos">Juegos</option>
-            <option value="comida">Comida</option>
-            <option value="deportes">Deportes</option>
-          </select>
-        </div>
-
-        <div class="bg-white p-5 border border-black rounded-3xl shadow-sm space-y-2">
-          <span class="font-mono text-xs text-neutral-500 uppercase block">02. Color</span>
-          <select id="selColor" class="w-full bg-neutral-100 border border-black rounded-full py-2 px-4 text-xs font-mono focus:outline-none">
-            <option value="Rojo Matte">Rojo</option>
-            <option value="Crema Vintage">Crema</option>
-            <option value="Paletas Verdes">Paletas verdes</option>
-            <option value="Paleta Negra">Paleta negra</option>
-            <option value="Azul Cobalto">Azul</option>
-            <option value="Marrón Cuero">Marrón</option>
-          </select>
-        </div>
-
-        <div class="bg-white p-5 border border-black rounded-3xl shadow-sm space-y-2">
-          <span class="font-mono text-xs text-neutral-500 uppercase block">03. Páginas</span>
-          <select id="selPages" class="w-full bg-neutral-100 border border-black rounded-full py-2 px-4 text-xs font-mono focus:outline-none">
-            <option value="100">100 páginas</option>
-            <option value="200">200 páginas</option>
-            <option value="300">300 páginas</option>
-          </select>
-        </div>
-
-      </div>
-
-      <div class="text-center pt-4">
-        <button onclick="probarSuerte()" class="bg-black text-white hover:bg-neutral-800 px-10 py-4 rounded-full font-mono text-sm tracking-widest uppercase transition-all shadow-lg hover:scale-105 flex items-center gap-3 mx-auto">
-          <i data-lucide="dices" class="w-5 h-5"></i>
-          <span>Probar suerte</span>
+        <button onclick="closeRoomsModal()" class="text-neutral-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div id="resultBox" class="mt-8 p-6 bg-white border border-black rounded-2xl shadow-xl hidden animate-fade-in text-center max-w-lg mx-auto">
-        <span class="font-mono text-[10px] uppercase tracking-widest bg-black text-white px-2 py-0.5">COMBINACIÓN GENERADA</span>
-        <h3 id="resultTitle" class="font-archivo text-2xl uppercase mt-3 mb-1">Cine · Paleta Negra · 200 Págs</h3>
-        <p id="resultDesc" class="text-xs text-neutral-600 font-mono">Tu diario ideal para críticas cinematográficas y bocetos visuales.</p>
-        <button onclick="applyLuckyBook()" class="mt-4 px-6 py-2 bg-black text-white rounded-full font-mono text-xs uppercase hover:bg-neutral-800">Diseñar esta versión</button>
-      </div>
+      <!-- Lista con Scroll (flex-1 y overflow-y-auto) -->
+      <div class="flex-1 overflow-y-auto thin-scroll p-5 space-y-3">
+        <div id="roomsListGrid" class="space-y-2"></div>
 
+        <!-- Crear sala privada rápida -->
+        <form id="quickPrivateRoomForm" class="pt-3 border-t border-current/15 flex gap-2">
+          <input id="newPrivateRoomInput" type="text" maxlength="20" required placeholder="Nombre nueva sala privada..."
+            class="flex-1 px-3 py-2 border border-current/30 bg-transparent rounded-full text-xs font-mono focus:outline-none focus:border-blue-500" />
+          <button type="submit" class="px-4 py-2 theme-accent-btn rounded-full font-mono text-xs font-bold hover:opacity-90 transition">
+            + Crear
+          </button>
+        </form>
+      </div>
     </div>
-  </section>
+  </div>
 
-  <!-- ==========================================
-       SECCIÓN 9: "DÁNOS A CONOCER" BANNER EXPANDIBLE
-  =========================================== -->
-  <section class="py-16 px-4 md:px-12 bg-black text-white border-b border-black overflow-hidden">
-    <div class="max-w-7xl mx-auto">
-      
-      <div id="danosHeader" onclick="toggleDanosModal()" class="cursor-pointer group transition-all duration-500 text-center py-6 border-y border-white/20">
-        <h2 id="danosTitleText" class="font-archivo text-5xl sm:text-8xl lg:text-9xl tracking-tighter uppercase transition-all duration-500 group-hover:text-neutral-300">
-          Dános a conocer
-        </h2>
-        <span class="font-mono text-xs text-neutral-400 tracking-widest uppercase block mt-2">[ TOCA PARA DESPLEGAR TARJETA INFORMATIVA Y REDES ]</span>
-      </div>
-
-      <div id="danosCard" class="hidden mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-neutral-900 border border-white/20 p-6 md:p-10 rounded-lg">
-        
-        <div class="lg:col-span-7 space-y-4">
-          <span class="font-mono text-xs text-neutral-400 tracking-widest uppercase">SOBRE LA PLATAFORMA BOOK</span>
-          <h3 class="font-syne text-2xl md:text-3xl font-bold">Un espacio para registrar la vida en diarios totalmente personalizados.</h3>
-          <p class="text-xs md:text-sm text-neutral-300 leading-relaxed font-sans">
-            <strong>BOOK</strong> es una plataforma concebida para documentar tus pasiones, hábitos y proyectos. Ya sea que quieras registrar tus películas vistas, álbumes escuchados, entrenamientos o recetas culinarias, construimos cada libro diario a tu medida.
-          </p>
-        </div>
-
-        <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-white/20 pt-6 lg:pt-0 lg:pl-8 space-y-4">
-          <div class="flex items-center gap-2 font-mono text-xs text-neutral-400 uppercase">
-            <i data-lucide="share-2" class="w-4 h-4 text-white"></i>
-            <span>Compartir plataforma en redes:</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <a href="https://www.instagram.com/luizabeths.studios/" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-800 hover:bg-white hover:text-black transition-colors border border-white/10 rounded flex items-center justify-between font-mono text-xs">
-              <span>INSTAGRAM</span>
-              <i data-lucide="instagram" class="w-4 h-4"></i>
-            </a>
-
-            <a href="https://www.tiktok.com/@luizabeths_studios" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-800 hover:bg-white hover:text-black transition-colors border border-white/10 rounded flex items-center justify-between font-mono text-xs">
-              <span>TIKTOK</span>
-              <i data-lucide="video" class="w-4 h-4"></i>
-            </a>
-
-            <a href="https://www.youtube.com/@luizabeths_studios" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-800 hover:bg-white hover:text-black transition-colors border border-white/10 rounded flex items-center justify-between font-mono text-xs">
-              <span>YOUTUBE</span>
-              <i data-lucide="youtube" class="w-4 h-4"></i>
-            </a>
-
-            <a href="https://es.pinterest.com/luizabethsstudios/" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-800 hover:bg-white hover:text-black transition-colors border border-white/10 rounded flex items-center justify-between font-mono text-xs">
-              <span>PINTEREST</span>
-              <i data-lucide="bookmark" class="w-4 h-4"></i>
-            </a>
-
-            <a href="https://x.com/luizabethss" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-800 hover:bg-white hover:text-black transition-colors border border-white/10 rounded flex items-center justify-between font-mono text-xs col-span-2">
-              <span>TWITTER / X</span>
-              <i data-lucide="twitter" class="w-4 h-4"></i>
-            </a>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==========================================
-       SECCIÓN 10: PIE DE PÁGINA (FOOTER)
-  =========================================== -->
-  <footer class="bg-black text-white py-16 px-4 md:px-12 border-t border-neutral-900">
-    <div class="max-w-7xl mx-auto">
-      
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        
-        <!-- Izquierda: Imagen Graffiti Logo -->
-        <div class="lg:col-span-5">
-          <div class="border-b border-white/20 pb-4">
-            <img src="huhu.jpg" alt="BOOK Graffiti Logo" class="w-full max-w-sm h-auto object-contain">
-           <span class="text-xs font-mono text-neutral-400 block tracking-widest mt-1">X<span class="text-xs font-mono text-neutral-400 block tracking-widest mt-1">LUIZABETH'S.STUDIOS</span>
-          </div>
-          <div class="font-mono text-[10px] text-neutral-500 uppercase tracking-widest mt-3">
-            GRAFFITI ZONE
-          </div>
-        </div>
-
-        <!-- Derecha: Creado por / luizabeth's.studios / Conoce más / Proyecto -->
-        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8 font-mono text-xs">
-          
-          <div class="space-y-3">
-            <span class="text-neutral-500 uppercase tracking-widest block">CRÉDITOS Y DESARROLLO</span>
-            <p class="text-sm font-bold text-white">Creado por</p>
-            <p class="text-base text-neutral-200 font-syne font-bold">luizabeth's.studios</p>
-            
-            <div class="pt-2">
-              <span class="text-neutral-500 uppercase tracking-widest block mb-1">CONOCE MÁS</span>
-              <a href="https://clientes-chi.vercel.app" target="_blank" rel="noopener noreferrer" class="text-white underline underline-offset-4 hover:text-neutral-400 transition-colors">
-                clientes-chi.vercel.app
-              </a>
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <span class="text-neutral-500 uppercase tracking-widest block">SOBRE EL PROYECTO</span>
-            <p class="text-neutral-400 leading-relaxed text-[11px] font-sans">
-              BOOK es un proyecto independiente de diseño editorial y desarrollo de productos impresos y digitales desarrollado en Venezuela. Inspirado en la identidad visual cinematográfica, busca elevar el acto cotidiano de escribir un diario a una pieza de arte coleccionable.
-            </p>
-            <div class="text-[10px] text-neutral-600 pt-4">
-              © 2026 LUIZABETH'S.STUDIOS. TODOS LOS DERECHOS RESERVADOS.
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-  </footer>
-
-  <!-- ==========================================
-       LÓGICA JAVASCRIPT & THREE.JS
-  =========================================== -->
+  <!-- =========================================================================
+       LÓGICA JAVASCRIPT
+  ========================================================================== -->
   <script>
-    // Inicializar Iconos Lucide
     lucide.createIcons();
 
-    /* ==========================================
-       1. NAVEGACIÓN Y MENÚ LATERAL
-    =========================================== */
-    let isMenuOpen = false;
-    function toggleMenu() {
-      isMenuOpen = !isMenuOpen;
-      const sideMenu = document.getElementById('sideMenu');
-      const menuOverlay = document.getElementById('menuOverlay');
-      const line1 = document.getElementById('line1');
-      const line2 = document.getElementById('line2');
-
-      if (isMenuOpen) {
-        sideMenu.classList.remove('-translate-x-full');
-        menuOverlay.classList.remove('opacity-0', 'pointer-events-none');
-        line1.classList.add('rotate-45', 'translate-y-[0px]');
-        line2.classList.add('-rotate-45', 'translate-y-[0px]');
-      } else {
-        sideMenu.classList.add('-translate-x-full');
-        menuOverlay.classList.add('opacity-0', 'pointer-events-none');
-        line1.classList.remove('rotate-45', 'translate-y-[0px]');
-        line2.classList.remove('-rotate-45', 'translate-y-[0px]');
-      }
+    /* -------------------------------------------------------------------------
+       1. SELECTOR DE TEMAS VISUALES (6 MODOS)
+    ------------------------------------------------------------------------- */
+    function applyTheme(themeKey) {
+      document.body.setAttribute('data-theme', themeKey);
+      try { localStorage.setItem('book_social_theme', themeKey); } catch (e) {}
     }
 
-    /* ==========================================
-       2. LIBRO INTERACTIVO 3D CON THREE.JS
-    =========================================== */
-    let scene, camera, renderer, bookMesh;
-    let isDragging3D = false;
-    let previousMousePosition = { x: 0, y: 0 };
-
-    function init3D() {
-      const container = document.getElementById('threeCanvas').parentElement;
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-
-      scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-      camera.position.set(0, 0, 7);
-
-      renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('threeCanvas'), alpha: true, antialias: true });
-      renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-      // Luces
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
-      scene.add(ambientLight);
-
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-      dirLight.position.set(5, 5, 5);
-      scene.add(dirLight);
-
-      const backLight = new THREE.DirectionalLight(0xffffff, 0.5);
-      backLight.position.set(-5, -5, -5);
-      scene.add(backLight);
-
-      // Crear Libro 3D
-      const bookWidth = 2.4;
-      const bookHeight = 3.2;
-      const bookDepth = 0.5;
-
-      const geometry = new THREE.BoxGeometry(bookWidth, bookHeight, bookDepth);
-      
-      const materials = [
-        new THREE.MeshStandardMaterial({ color: 0x111111 }), // Derecha
-        new THREE.MeshStandardMaterial({ color: 0x111111 }), // Izquierda
-        new THREE.MeshStandardMaterial({ color: 0xf0f0f0 }), // Arriba
-        new THREE.MeshStandardMaterial({ color: 0xf0f0f0 }), // Abajo
-        new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.2 }), // Frente
-        new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.2 })  // Atrás
-      ];
-
-      bookMesh = new THREE.Mesh(geometry, materials);
-      bookMesh.rotation.y = -0.5;
-      bookMesh.rotation.x = 0.2;
-      scene.add(bookMesh);
-
-      // Eventos de ratón para rotar el libro
-      const canvas = document.getElementById('threeCanvas');
-      canvas.addEventListener('mousedown', (e) => { isDragging3D = true; });
-      canvas.addEventListener('mousemove', (e) => {
-        if (isDragging3D) {
-          const deltaMove = {
-            x: e.offsetX - previousMousePosition.x,
-            y: e.offsetY - previousMousePosition.y
-          };
-          bookMesh.rotation.y += deltaMove.x * 0.01;
-          bookMesh.rotation.x += deltaMove.y * 0.01;
+    (function restoreSavedTheme() {
+      try {
+        const saved = localStorage.getItem('book_social_theme');
+        if (saved) {
+          document.body.setAttribute('data-theme', saved);
+          const sel = document.getElementById('themeSelector');
+          if (sel) sel.value = saved;
         }
-        previousMousePosition = { x: e.offsetX, y: e.offsetY };
-      });
-      window.addEventListener('mouseup', () => { isDragging3D = false; });
+      } catch (e) {}
+    })();
 
-      // Resize
-      window.addEventListener('resize', onWindowResize);
-
-      animate3D();
-    }
-
-    function animate3D() {
-      requestAnimationFrame(animate3D);
-      if (!isDragging3D && bookMesh) {
-        bookMesh.rotation.y += 0.005;
-      }
-      if (renderer && scene && camera) {
-        renderer.render(scene, camera);
-      }
-    }
-
-    function onWindowResize() {
-      const container = document.getElementById('threeCanvas').parentElement;
-      if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    }
-
-    function setCategory(catKey, catName, hexColor) {
-      document.getElementById('heroCategoryText').innerText = catName;
-      document.getElementById('bookLabel').innerText = `CUBIERTA: ${catName.toUpperCase()} DIARY 2026`;
-      
-      if (bookMesh) {
-        bookMesh.material[4].color.setHex(hexColor);
-        bookMesh.material[5].color.setHex(hexColor);
-      }
-
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.classList.remove('bg-black', 'text-white');
-        btn.classList.add('bg-white', 'text-black');
-      });
-      if (event && event.target) {
-        event.target.classList.remove('bg-white', 'text-black');
-        event.target.classList.add('bg-black', 'text-white');
-      }
-    }
-
-    /* ==================================================================================== */
-    /* 3. SLIDER VISUAL ATMOSPHERE — TODAS LAS 17 IMÁGENES COMPLETAS SIN FILTROS OSCUROS     */
-    /* ==================================================================================== */
-
-    const slidesData = [
-      { url: "amor.webp", title: "SCENE #01 — 500 DAYS OF SUMMER (LOVE WILL TEAR US APART)" },
-      { url: "espacio.webp", title: "SCENE #02 — INTERSTELLAR (EXPLORACIÓN ESPACIAL)" },
-      { url: "game.webp", title: "SCENE #03 — SILENT HILL / ATMÓSFERA GAMER NOIR" },
-      { url: "ofice.webp", title: "SCENE #04 — THE OFFICE / MICHAEL SCOTT VIBES" },
-      { url: "pelea.webp", title: "SCENE #05 — FIGHT CLUB (TYLER DURDEN & NARRADOR)" },
-      { url: "peter.webp", title: "SCENE #06 — THE AMAZING SPIDER-MAN (PETER PARKER)" },
-      { url: "araña.webp", title: "SCENE #07 — SPIDER-MAN (TOM HOLLAND ACTION)" },
-      { url: "leon.webp", title: "SCENE #08 — RESIDENT EVIL 4 REMAKE (LEON S. KENNEDY)" },
-      { url: "super.webp", title: "SCENE #09 — SUPERNATURAL (WINCHESTER BROTHERS)" },
-      { url: "bb.webp", title: "SCENE #10 — BREAKING BAD (WALTER & JESSE)" },
-      { url: "jfnf.webp", title: "SCENE #11 — CALL ME BY YOUR NAME (TIMOTHÉE CHALAMET)" },
-      { url: "jobe bellingham.webp", title: "SCENE #12 — JOBE BELLINGHAM (SPORTS ARCHIVE)" },
-      { url: "kill bill.webp", title: "SCENE #13 — KILL BILL (THE BRIDE & KATANA)" },
-      { url: "ara.webp", title: "SCENE #14 — SPIDER-MAN CINEMA SCREENING" },
-      { url: "coono.gif", title: "SCENE #15 — DETROIT: BECOME HUMAN (CONNOR RK800)" },
-      { url: "uhdu.webp", title: "SCENE #16 — ATMOSPHERIC VISUAL LOGBOOK" },
-      { url: "jude bellingham😍😍.webp", title: "SCENE #17 — JUDE BELLINGHAM (REAL MADRID STAR)" }
+    /* -------------------------------------------------------------------------
+       2. PANTALLA DE CARGA DE 20 SEGUNDOS ("Espera un poco..." en varios idiomas)
+    ------------------------------------------------------------------------- */
+    const LOADING_PHRASES = [
+      "Espera un poco...",
+      "Wait a moment...",
+      "Attends un peu...",
+      "Aspetta un po'...",
+      "少し待って...",
+      "Warte kurz...",
+      "잠시만 기다려주세요...",
+      "Espere um pouco..."
     ];
 
-    let currentSlide = 0;
-    let slideTimer = null;
-    let isTransitioning = false;
+    function startLoadingSequence() {
+      const phraseEl = document.getElementById('loadingPhrase');
+      const barEl = document.getElementById('loadingBar');
+      const timerLabel = document.getElementById('loadingTimerLabel');
+      const screenEl = document.getElementById('loadingScreen');
 
-    function updateSlide(newIndex) {
-      if (isTransitioning) return;
-      isTransitioning = true;
+      const TOTAL_DURATION_MS = 20000; // 20 segundos exactos
+      const startTime = performance.now();
+      let phraseIdx = 0;
 
-      const slideImg = document.getElementById('cinematicSlide');
-      const slideTitle = document.getElementById('slideTitle');
-      const slideCounter = document.getElementById('slideCounter');
+      const phraseInterval = setInterval(() => {
+        phraseIdx = (phraseIdx + 1) % LOADING_PHRASES.length;
+        phraseEl.style.opacity = '0';
+        setTimeout(() => {
+          phraseEl.textContent = LOADING_PHRASES[phraseIdx];
+          phraseEl.style.opacity = '1';
+        }, 180);
+      }, 2200);
 
-      currentSlide = (newIndex + slidesData.length) % slidesData.length;
+      function stepProgress(now) {
+        const elapsed = now - startTime;
+        const ratio = Math.min(1, elapsed / TOTAL_DURATION_MS);
+        const pct = Math.floor(ratio * 100);
+        const remainingSec = Math.max(0, Math.ceil((TOTAL_DURATION_MS - elapsed) / 1000));
 
-      slideImg.style.opacity = '0';
-
-      setTimeout(() => {
-        slideImg.src = slidesData[currentSlide].url;
-        slideTitle.innerText = slidesData[currentSlide].title;
-        if (slideCounter) {
-          const formattedCurrent = String(currentSlide + 1).padStart(2, '0');
-          const formattedTotal = String(slidesData.length).padStart(2, '0');
-          slideCounter.innerText = `${formattedCurrent} / ${formattedTotal}`;
+        barEl.style.width = pct + '%';
+        if (timerLabel) {
+          timerLabel.textContent = `PREPARANDO SALAS · ${remainingSec}s`;
         }
 
-        requestAnimationFrame(() => {
-          slideImg.style.opacity = '1';
+        if (ratio < 1) {
+          requestAnimationFrame(stepProgress);
+        } else {
+          clearInterval(phraseInterval);
+          setTimeout(() => {
+            screenEl.style.opacity = '0';
+            setTimeout(() => {
+              screenEl.classList.add('hidden');
+              document.getElementById('welcomeModal').classList.remove('hidden');
+            }, 650);
+          }, 250);
+        }
+      }
+
+      requestAnimationFrame(stepProgress);
+    }
+
+    /* -------------------------------------------------------------------------
+       3. REGISTRO AMABLE / INICIO DE SESIÓN
+    ------------------------------------------------------------------------- */
+    function switchWelcomeTab(tab) {
+      const isReg = tab === 'register';
+      document.getElementById('registerForm').classList.toggle('hidden', !isReg);
+      document.getElementById('loginForm').classList.toggle('hidden', isReg);
+
+      document.getElementById('tabRegister').className = isReg
+        ? 'flex-1 py-2.5 font-bold border-b-2 border-black text-black bg-white transition-all'
+        : 'flex-1 py-2.5 font-bold text-neutral-500 border-b-2 border-transparent hover:text-black transition-all';
+
+      document.getElementById('tabLogin').className = !isReg
+        ? 'flex-1 py-2.5 font-bold border-b-2 border-black text-black bg-white transition-all'
+        : 'flex-1 py-2.5 font-bold text-neutral-500 border-b-2 border-transparent hover:text-black transition-all';
+    }
+
+   // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyC70vyiHpxMYg7XAr5Pw7YP4atk0opzuFk",
+  authDomain: "book-c164e.firebaseapp.com",
+  projectId: "book-c164e",
+  storageBucket: "book-c164e.firebasestorage.app",
+  messagingSenderId: "691805528609",
+  appId: "1:691805528609:web:29c2f7e09cc84301f9f960",
+  measurementId: "G-KSQVPGDP2D"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore(); // Base de datos para el chat
+
+    // Variable global para saber si ya cargamos el mundo
+    let isWorldInitialized = false;
+
+    // 1. REGISTRO CON FIREBASE
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('regCorreo').value.trim();
+      const password = document.getElementById('regPass').value;
+      const apodo = document.getElementById('regApodo').value.trim().replace(/^@/, '') || 'NuevoAmigo';
+      const nombre = document.getElementById('regNombre').value.trim();
+      const apellido = document.getElementById('regApellido').value.trim();
+
+      auth.createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          return user.updateProfile({ displayName: apodo });
+        })
+        .then(() => {
+          document.getElementById('welcomeModal').classList.add('hidden');
+          player.name = apodo; 
+          player.fullName = `${nombre} ${apellido}`;
+          addSystemChat(`¡Bienvenido ${player.name}! Tu cuenta ha sido creada.`);
+          console.log("Usuario registrado con éxito:", auth.currentUser);
+          initWorldIfNeeded(); // Arranca el mundo
+        })
+        .catch((error) => {
+          console.error("Error en registro:", error.code, error.message);
+          alert("Error al registrarse: " + error.message);
+        });
+    });
+
+    // 2. INICIO DE SESIÓN CON FIREBASE
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          document.getElementById('welcomeModal').classList.add('hidden');
+          player.name = user.displayName || 'AmigoBook';
+          addSystemChat(`¡Qué bueno verte de nuevo, ${player.name}!`);
+          console.log("Usuario logueado:", user);
+          initWorldIfNeeded(); // Arranca el mundo
+        })
+        .catch((error) => {
+          console.error("Error en login:", error.code, error.message);
+          alert("Error al iniciar sesión: " + error.message);
+        });
+    });
+
+    // 3. MANTENER SESIÓN ACTIVA
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        console.log("Sesión activa para:", user.email);
+        // Si el usuario ya estaba logueado, ocultamos la pantalla de carga y el welcome
+        document.getElementById('loadingScreen').classList.add('hidden');
+        document.getElementById('welcomeModal').classList.add('hidden');
+        player.name = user.displayName || 'AmigoBook';
+        initWorldIfNeeded();
+      } else {
+        // Si no hay usuario, dejamos que la secuencia de carga normal muestre el registro
+        console.log("No hay usuario logueado.");
+      }
+    });
+
+    function initWorldIfNeeded() {
+      if (isWorldInitialized) return; // Evita doble inicialización
+      isWorldInitialized = true;
+
+      // Cargar avatar guardado
+      try {
+        const saved = localStorage.getItem('book_luizabeths_character_v1');
+        if (saved) {
+          const st = JSON.parse(saved);
+          player.customChar = st;
+          if (st.nickname) player.name = st.nickname;
+        }
+      } catch (e) {}
+
+      // Arrancar el juego
+      resizeWorldCanvas();
+      window.addEventListener('resize', resizeWorldCanvas);
+      enterRoom('pradera');
+      requestAnimationFrame(updateLoop);
+      
+      // Iniciar Chat en Vivo
+      setupLiveChat();
+    }
+
+    // --- CHAT EN VIVO CON FIRESTORE ---
+    function setupLiveChat() {
+      const chatFeed = document.getElementById('chatFeed');
+      chatFeed.innerHTML = ''; // Limpiar chat estático
+
+      // 1. ESCUCHAR MENSAJES EN TIEMPO REAL
+      db.collection("chat_messages")
+        .orderBy("timestamp", "asc")
+        .limitToLast(50) // Trae los últimos 50 mensajes
+        .onSnapshot((snapshot) => {
+          chatFeed.innerHTML = ''; // Limpiamos para volver a dibujar los nuevos
+          
+          snapshot.forEach((doc) => {
+            const msg = doc.data();
+            const isMe = msg.uid === auth.currentUser.uid;
+            
+            // Reutilizamos tu función de addChatMessage
+            addChatMessage(msg.author, msg.text, isMe);
+          });
+          
+          // Hacer scroll al final
+          chatFeed.scrollTop = chatFeed.scrollHeight;
+        }, (error) => {
+          console.error("Error al leer chat:", error);
         });
 
-        renderSlideDots();
+      // 2. ENVIAR MENSAJES AL CHAT
+      document.getElementById('chatSendForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chatMessageInput');
+        const text = input.value.trim();
+        if (!text || !auth.currentUser) return;
 
-        setTimeout(() => {
-          isTransitioning = false;
-        }, 500);
-      }, 250);
+        // Guardar en Firestore
+        db.collection("chat_messages").add({
+          uid: auth.currentUser.uid,
+          author: player.name,
+          text: text,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        }).catch((error) => {
+          console.error("Error al enviar mensaje:", error);
+        });
 
-      resetAutoSlide();
-    }
-
-    function nextSlide() {
-      updateSlide(currentSlide + 1);
-    }
-
-    function prevSlide() {
-      updateSlide(currentSlide - 1);
-    }
-
-    function resetAutoSlide() {
-      clearInterval(slideTimer);
-      slideTimer = setInterval(nextSlide, 6000);
-    }
-
-    function renderSlideDots() {
-      const dotsContainer = document.getElementById('slideDots');
-      if (!dotsContainer) return;
-      dotsContainer.innerHTML = '';
-
-      slidesData.forEach((slide, idx) => {
-        const dot = document.createElement('button');
-        dot.onclick = () => updateSlide(idx);
-        dot.className = `h-2 rounded-full transition-all duration-300 flex-shrink-0 ${idx === currentSlide ? 'w-7 bg-white shadow' : 'w-2 bg-white/40 hover:bg-white/70'}`;
-        dot.ariaLabel = `Ir a escena ${idx + 1}`;
-        dotsContainer.appendChild(dot);
-      });
-    }
-
-    function initTouchAndDragSlider() {
-      const container = document.getElementById('sliderContainer');
-      if (!container) return;
-
-      let startX = 0;
-      let currentX = 0;
-      let isDragging = false;
-      const minSwipeDistance = 35;
-
-      container.addEventListener('touchstart', (e) => {
-        startX = e.touches[0].clientX;
-        isDragging = true;
-      }, { passive: true });
-
-      container.addEventListener('touchmove', (e) => {
-        if (!isDragging) return;
-        currentX = e.touches[0].clientX;
-      }, { passive: true });
-
-      container.addEventListener('touchend', () => {
-        if (!isDragging) return;
-        isDragging = false;
-        const diffX = startX - currentX;
-
-        if (Math.abs(diffX) > minSwipeDistance && currentX !== 0) {
-          if (diffX > 0) nextSlide();
-          else prevSlide();
-        }
-        startX = 0;
-        currentX = 0;
+        // Mostrar burbuja sobre tu personaje localmente
+        player.bubble = text;
+        player.bubbleTimer = 260;
+        input.value = '';
       });
 
-      container.addEventListener('mousedown', (e) => {
-        startX = e.clientX;
-        isDragging = true;
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        currentX = e.clientX;
-      });
-
-      window.addEventListener('mouseup', () => {
-        if (!isDragging) return;
-        isDragging = false;
-        const diffX = startX - currentX;
-
-        if (Math.abs(diffX) > minSwipeDistance && currentX !== 0) {
-          if (diffX > 0) nextSlide();
-          else prevSlide();
-        }
-        startX = 0;
-        currentX = 0;
-      });
+      // 3. EMOJIS RÁPIDOS AL CHAT
+      window.sendQuickEmoji = function(emoji) {
+        if (!auth.currentUser) return;
+        db.collection("chat_messages").add({
+          uid: auth.currentUser.uid,
+          author: player.name,
+          text: emoji,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        player.bubble = emoji;
+        player.bubbleTimer = 190;
+      };
     }
 
-    /* ==========================================
-       4. GENERADOR ALEATORIO "PROBAR SUERTE"
-    =========================================== */
-    function probarSuerte() {
-      const collections = ["cine", "libros", "música", "juegos", "comida", "deportes"];
-      const colors = ["Rojo Matte", "Crema Vintage", "Paletas Verdes", "Paleta Negra", "Azul Cobalto", "Marrón Cuero"];
-      const pages = ["100", "200", "300"];
+    /* -------------------------------------------------------------------------
+       4. ESCENARIOS DE IMAGEN CON ZOOM PROPORCIONAL + PROXIMIDAD DE CHAT
+    ------------------------------------------------------------------------- */
+    const COLOR_OPTIONS = [
+      { id: 'white', label: 'Blanco Puro', fill: '#ffffff', stroke: '#000000' },
+      { id: 'blueberry', label: 'Arándano', fill: '#2563eb', stroke: '#000000' },
+      { id: 'black', label: 'Negro Editorial', fill: '#171717', stroke: '#000000' },
+      { id: 'sky', label: 'Azul Cielo', fill: '#bae6fd', stroke: '#000000' },
+      { id: 'lime', label: 'Lima Spray', fill: '#bef264', stroke: '#000000' },
+      { id: 'lavender', label: 'Lavanda', fill: '#ddd6fe', stroke: '#000000' }
+    ];
 
-      const randomCol = collections[Math.floor(Math.random() * collections.length)];
-      const randomColName = randomCol.charAt(0).toUpperCase() + randomCol.slice(1);
-      const randomColor = colors[Math.floor(Math.random() * colors.length)];
-      const randomPage = pages[Math.floor(Math.random() * pages.length)];
+    // ✅ Las salas ahora vienen desde salas.js
+    let rooms = window.BOOK_SALAS ? window.BOOK_SALAS.getAll() : [];
 
-      document.getElementById('selCollection').value = randomCol;
-      document.getElementById('selColor').value = randomColor;
-      document.getElementById('selPages').value = randomPage;
-
-      const resultBox = document.getElementById('resultBox');
-      const resultTitle = document.getElementById('resultTitle');
-      const resultDesc = document.getElementById('resultDesc');
-
-      resultTitle.innerText = `${randomColName} · ${randomColor} · ${randomPage} Págs`;
-      resultDesc.innerText = `Combinación única generada para tu cuaderno personal de registro.`;
-
-      resultBox.classList.remove('hidden');
-      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // Función que usa el caché de salas.js
+    function getRoomImage(room) {
+      return window.BOOK_SALAS ? window.BOOK_SALAS.getBackgroundImage(room) : null;
     }
 
-    function applyLuckyBook() {
-      const modal = document.createElement('div');
-      modal.className = 'fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4';
-      modal.innerHTML = `
-        <div class="bg-white p-6 max-w-sm w-full rounded-lg border border-black font-mono text-center space-y-4">
-          <h3 class="font-bold text-lg font-syne">¡DISEÑO GUARDADO!</h3>
-          <p class="text-xs text-neutral-600">Esta combinación se ha añadido a tus proyectos guardados.</p>
-          <button onclick="this.closest('.fixed').remove()" class="w-full py-2 bg-black text-white text-xs uppercase rounded">Aceptar</button>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
+    let currentRoomId = 'pradera';
 
-    /* ==========================================
-       5. INTERACCIÓN "DÁNOS A CONOCER"
-    =========================================== */
-    let isDanosExpanded = false;
-    function toggleDanosModal() {
-      isDanosExpanded = !isDanosExpanded;
-      const titleText = document.getElementById('danosTitleText');
-      const card = document.getElementById('danosCard');
+    // Escenario base escalado con factor amplio para que imágenes de 736x527 se vean grandes
+    const WORLD_W = 1400;
+    const WORLD_H = 820;
+    const SCENE_FILL_BOOST = 1.35; // Hace el escenario bastante grande sin importar que la img sea 736x527
+    const HEAR_DISTANCE = 210; // Distancia máxima para leer lo que escribe otra persona
 
-      if (isDanosExpanded) {
-        titleText.classList.remove('sm:text-8xl', 'lg:text-9xl');
-        titleText.classList.add('sm:text-4xl', 'lg:text-5xl');
-        card.classList.remove('hidden');
-      } else {
-        titleText.classList.add('sm:text-8xl', 'lg:text-9xl');
-        titleText.classList.remove('sm:text-4xl', 'lg:text-5xl');
-        card.classList.add('hidden');
-      }
-    }
-
-    function playDemoVideo() {
-      const modal = document.createElement('div');
-      modal.className = 'fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4';
-      modal.innerHTML = `
-        <div class="bg-black p-4 max-w-2xl w-full rounded border border-neutral-700 font-mono text-center text-white space-y-4 relative">
-          <button onclick="this.closest('.fixed').remove()" class="absolute top-2 right-2 text-white text-sm bg-neutral-800 p-2 rounded-full">✕</button>
-          <h3 class="font-bold text-base font-syne uppercase">Maquetación en tiempo real — Visual Book</h3>
-          <div class="aspect-video bg-neutral-900 flex items-center justify-center border border-neutral-800">
-            <span class="text-xs text-neutral-400">[ DEMO DE MAQUETACIÓN EN VIVO LUIZABETH'S STUDIOS ]</span>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
-
-    // Inicializar todo al cargar la ventana
-    window.onload = function() {
-      init3D();
-      renderSlideDots();
-      initTouchAndDragSlider();
-      resetAutoSlide();
+    // Cámara con zoom suave
+    const camera = {
+      zoom: 1,
+      targetZoom: 1,
+      minZoom: 0.75,
+      maxZoom: 2.1
     };
-  </script>
-  <!-- ==========================================
-       MODAL INTERACTIVO DE AUTENTICACIÓN
-  =========================================== -->
-  <div id="authModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white w-full max-w-md rounded-2xl border border-black shadow-2xl overflow-hidden relative font-sans animate-fade-in">
-      
-      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-neutral-500 hover:text-black p-1 rounded-full transition-colors z-10">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
 
-      <div class="p-6 bg-neutral-900 text-white border-b border-neutral-800">
-        <span class="font-mono text-[10px] tracking-widest uppercase text-neutral-400 block mb-1">ACCESO USUARIO — BOOK</span>
-        <h3 class="font-archivo text-2xl tracking-tight uppercase" id="authModalTitle">Mi Cuenta</h3>
-        <p class="text-xs text-neutral-400 font-mono mt-1">Guarda tus diarios y publicaciones personalizadas.</p>
-      </div>
-
-      <div class="flex border-b border-black/10 font-mono text-xs bg-neutral-100">
-        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-3 font-bold border-b-2 border-black text-black bg-white transition-all">
-          INICIAR SESIÓN
-        </button>
-        <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="flex-1 py-3 font-bold text-neutral-500 border-b-2 border-transparent hover:text-black transition-all">
-          CREAR CUENTA
-        </button>
-      </div>
-
-      <div id="authAlert" class="hidden px-6 pt-4">
-        <div id="authAlertText" class="p-3 text-xs font-mono rounded bg-red-100 border border-red-400 text-red-700"></div>
-      </div>
-
-      <div class="p-6">
-        
-        <form id="formLogin" onsubmit="event.preventDefault(); loginWithEmail();" class="space-y-4">
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-neutral-600 mb-1">Correo Electrónico</label>
-            <input type="email" id="loginEmail" required placeholder="tu@email.com" class="w-full px-3.5 py-2.5 border border-black/30 rounded-lg text-sm font-mono focus:outline-none focus:border-black transition-colors">
-          </div>
-
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-neutral-600 mb-1">Contraseña</label>
-            <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-black/30 rounded-lg text-sm font-mono focus:outline-none focus:border-black transition-colors">
-          </div>
-
-          <button type="submit" id="loginSubmitBtn" class="w-full py-3 bg-black text-white font-mono text-xs uppercase tracking-widest rounded-lg hover:bg-neutral-800 transition-colors shadow">
-            Entrar a mi espacio
-          </button>
-        </form>
-
-        <form id="formRegister" onsubmit="event.preventDefault(); registerUser();" class="space-y-3 hidden">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-mono text-[10px] uppercase tracking-wider text-neutral-600 mb-1">Nombre *</label>
-              <input type="text" id="regName" required placeholder="Sophi" class="w-full px-3 py-2 border border-black/30 rounded-lg text-xs font-mono focus:outline-none focus:border-black">
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase tracking-wider text-neutral-600 mb-1">Apellido</label>
-              <input type="text" id="regLastName" placeholder="Pérez" class="w-full px-3 py-2 border border-black/30 rounded-lg text-xs font-mono focus:outline-none focus:border-black">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-mono text-[10px] uppercase tracking-wider text-neutral-600 mb-1">Edad</label>
-              <input type="number" id="regAge" min="10" max="120" placeholder="22" class="w-full px-3 py-2 border border-black/30 rounded-lg text-xs font-mono focus:outline-none focus:border-black">
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase tracking-wider text-neutral-600 mb-1">Categoría favorita</label>
-              <select id="regTaste" class="w-full px-2 py-2 border border-black/30 rounded-lg text-xs font-mono bg-white focus:outline-none focus:border-black">
-                <option value="movie">Cine / Movies</option>
-                <option value="game">Videojuegos</option>
-                <option value="sport">Deportes</option>
-                <option value="music">Música</option>
-                <option value="food">Cocina / Comida</option>
-                <option value="books">Libros & Arte</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-neutral-600 mb-1">Correo Electrónico *</label>
-            <input type="email" id="regEmail" required placeholder="sophi@ejemplo.com" class="w-full px-3 py-2 border border-black/30 rounded-lg text-xs font-mono focus:outline-none focus:border-black">
-          </div>
-
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-neutral-600 mb-1">Contraseña (Mín. 6 caracteres) *</label>
-            <input type="password" id="regPassword" required minlength="6" placeholder="••••••••" class="w-full px-3 py-2 border border-black/30 rounded-lg text-xs font-mono focus:outline-none focus:border-black">
-          </div>
-
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-neutral-600 mb-1">Foto de Perfil (Opcional)</label>
-            <input type="file" id="regAvatar" accept="image/*" class="w-full text-[11px] font-mono text-neutral-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-mono file:bg-neutral-200 file:text-black hover:file:bg-black hover:file:text-white file:transition-colors">
-          </div>
-
-          <button type="submit" id="regSubmitBtn" class="w-full py-3 bg-black text-white font-mono text-xs uppercase tracking-widest rounded-lg hover:bg-neutral-800 transition-colors shadow mt-2">
-            Completar Registro
-          </button>
-        </form>
-
-        <div class="relative my-4 flex items-center justify-center">
-          <div class="border-t border-black/10 w-full"></div>
-          <span class="bg-white px-2 font-mono text-[10px] text-neutral-400 uppercase tracking-widest absolute">O ACCEDE CON</span>
-        </div>
-
-        <button type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 border border-black/30 rounded-lg hover:bg-neutral-50 flex items-center justify-center gap-3 font-mono text-xs transition-colors shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-          </svg>
-          <span>Continuar con Google</span>
-        </button>
-
-      </div>
-    </div>
-  </div>
-
-
-  <!-- ==========================================
-       LÓGICA JAVASCRIPT CON SUPABASE INTEGRADO
-  =========================================== -->
-  <script>
-    const SUPABASE_URL = 'https://vutnvigxtceitadorvob.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_zAPJfsSX5u-6eFqnvwrOfw_IAFUzxbo';
-
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const LOCAL_SESSION_KEY = 'book_user_session';
-
-    function showAlert(msg, isError = true) {
-      const alertBox = document.getElementById('authAlert');
-      const alertText = document.getElementById('authAlertText');
-      if (!alertBox || !alertText) return;
-      alertBox.classList.remove('hidden');
-      alertText.innerText = msg;
-      alertText.className = isError 
-        ? "p-3 text-xs font-mono rounded bg-red-100 border border-red-400 text-red-700"
-        : "p-3 text-xs font-mono rounded bg-emerald-100 border border-emerald-400 text-emerald-800";
+    function adjustZoom(delta) {
+      camera.targetZoom = Math.max(camera.minZoom, Math.min(camera.maxZoom, camera.targetZoom + delta));
     }
 
-    function clearAlert() {
-      const alertBox = document.getElementById('authAlert');
-      if (alertBox) alertBox.classList.add('hidden');
+    function resetZoom() {
+      camera.targetZoom = 1;
     }
 
-    function saveUserSession(userData) {
-      try {
-        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(userData));
-        updateUIWithUser(userData);
-      } catch (e) {
-        console.error("Error guardando sesión:", e);
+    // El jugador llega siendo una "personita en blanco"
+    const player = {
+      id: 'me',
+      name: 'Invitado',
+      color: COLOR_OPTIONS[0],
+      accessory: 'none',
+      avatarType: 'person', // Preparado para personalizacion.js ('person' | 'blueberry')
+      faceStyle: 0,
+      x: 760,
+      y: 590,
+      targetX: 760,
+      targetY: 590,
+      speed: 4.2,
+      bubble: '',
+      bubbleTimer: 0,
+      isPlayer: true
+    };
+    let isDraggingPlayerHead = false;
+    const CHAR_SCALE = 0.82;
+
+    const roomBots = [
+      { id: 'b1', name: 'sofia_art', room: 'pradera', color: COLOR_OPTIONS[0], accessory: 'none', phrases: ['¡Hola! Acabo de llegar también 🤍', '¿De dónde son?', 'Qué cool se ve todo con zoom'] },
+      { id: 'b2', name: 'mateo_26', room: 'pradera', color: COLOR_OPTIONS[1], accessory: 'cap', phrases: ['¡Qué buena vibra en la pradera! 🫐', 'Acércate para escuchar mejor', 'Hola a todos 👋'] },
+      { id: 'b3', name: 'luiza_studio', room: 'pradera', color: COLOR_OPTIONS[2], accessory: 'glasses', phrases: ['Bienvenidos a BOOK ✨', 'Hablar y divertirse al mismo tiempo'] },
+      { id: 'b4', name: 'lector_noche', room: 'terraza', color: COLOR_OPTIONS[0], accessory: 'berry', phrases: ['Una tarde tranquila en la terraza ☕', '¿Qué tal la vista?'] },
+      { id: 'b5', name: 'estrella_vip', room: 'terraza', color: COLOR_OPTIONS[5], accessory: 'halo', phrases: ['Qué brisa tan agradable ✨'] }
+    ];
+
+    let activeBots = [];
+    const keys = {};
+
+    function isPointerOnPlayerHead(worldX, worldY) {
+      // Área de la cabecita en coordenadas del mundo (centrada en x, y - 17*CHAR_SCALE)
+      const headCenterX = player.x;
+      const headCenterY = player.y - 17 * CHAR_SCALE;
+      const hitRadius = 22 * CHAR_SCALE;
+      return Math.hypot(worldX - headCenterX, worldY - headCenterY) <= hitRadius;
+    }
+
+    function setPlayerSpeed(val) {
+      const num = parseFloat(val);
+      if (!Number.isNaN(num)) {
+        player.speed = num;
+        const lbl = document.getElementById('speedValueLabel');
+        if (lbl) lbl.textContent = num.toFixed(1);
       }
     }
 
-    function getStoredUserSession() {
-      try {
-        const stored = localStorage.getItem(LOCAL_SESSION_KEY);
-        return stored ? JSON.parse(stored) : null;
-      } catch (e) {
-        return null;
+    /* -------------------------------------------------------------------------
+       5. RENDERIZADO EN CANVAS CON CÁMARA Y PROXIMIDAD
+    ------------------------------------------------------------------------- */
+    const canvas = document.getElementById('worldCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function isNearPlayer(otherPerson) {
+      if (otherPerson.isPlayer) return true;
+      const dist = Math.hypot(otherPerson.x - player.x, otherPerson.y - player.y);
+      return dist <= HEAR_DISTANCE;
+    }
+
+    function drawLittlePerson(context, person, x, y, scale = 1, showLabels = true, canHear = true) {
+      context.save();
+      context.translate(x, y);
+      context.scale(scale, scale);
+
+      // Sombra suave en el piso
+      context.fillStyle = 'rgba(0, 0, 0, 0.18)';
+      context.beginPath();
+      context.ellipse(0, 22, 15, 5.5, 0, 0, Math.PI * 2);
+      context.fill();
+
+      // Piernas minimalistas
+      context.strokeStyle = '#000000';
+      context.lineWidth = 2.4;
+      context.lineCap = 'round';
+      context.beginPath();
+      context.moveTo(-5, 11);
+      context.lineTo(-5, 20);
+      context.moveTo(5, 11);
+      context.lineTo(5, 20);
+      context.stroke();
+
+      // Cuerpo sencillo (personita en blanco por defecto)
+      context.fillStyle = person.color ? person.color.fill : '#ffffff';
+      context.strokeStyle = '#000000';
+      context.lineWidth = 2.2;
+      context.beginPath();
+      context.roundRect(-11, -5, 22, 18, 9);
+      context.fill();
+      context.stroke();
+
+      // Cabeza redonda adorable
+      context.fillStyle = '#ffffff';
+      context.beginPath();
+      context.arc(0, -17, 13, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
+
+      // Ojitos expresivos
+      context.fillStyle = '#000000';
+      context.beginPath();
+      context.arc(-4.2, -17, 2, 0, Math.PI * 2);
+      context.arc(4.2, -17, 2, 0, Math.PI * 2);
+      context.fill();
+
+      // Accesorios opcionales
+      if (person.accessory === 'cap') {
+        context.fillStyle = '#2563eb';
+        context.beginPath();
+        context.arc(0, -21, 12.5, Math.PI, 0);
+        context.fill();
+        context.stroke();
+        context.fillRect(3, -22, 13, 3.2);
+      } else if (person.accessory === 'glasses') {
+        context.fillStyle = '#000000';
+        context.fillRect(-9, -19.5, 7, 4.5);
+        context.fillRect(2, -19.5, 7, 4.5);
+        context.fillRect(-2, -18, 4, 1.5);
+      } else if (person.accessory === 'headphones') {
+        context.strokeStyle = '#2563eb';
+        context.lineWidth = 3;
+        context.beginPath();
+        context.arc(0, -18, 14.8, Math.PI * 0.92, Math.PI * 0.08);
+        context.stroke();
+        context.fillStyle = '#000000';
+        context.fillRect(-16, -21, 4, 8);
+        context.fillRect(12, -21, 4, 8);
+      } else if (person.accessory === 'berry') {
+        context.fillStyle = '#2563eb';
+        context.beginPath();
+        context.arc(4, 2, 3.5, 0, Math.PI * 2);
+        context.fill();
+      } else if (person.accessory === 'halo') {
+        context.strokeStyle = '#2563eb';
+        context.lineWidth = 2;
+        context.beginPath();
+        context.ellipse(0, -34, 9, 3, 0, 0, Math.PI * 2);
+        context.stroke();
       }
+
+      if (showLabels) {
+        // Nombre limpio debajo
+        context.font = '600 11px "Space Grotesk", monospace';
+        const tw = context.measureText(person.name).width;
+        const pw = tw + 12;
+
+        context.fillStyle = person.isPlayer ? '#000000' : 'rgba(255,255,255,0.94)';
+        context.strokeStyle = '#000000';
+        context.lineWidth = 1.2;
+        context.beginPath();
+        context.roundRect(-pw / 2, 26, pw, 16, 8);
+        context.fill();
+        context.stroke();
+
+        context.fillStyle = person.isPlayer ? '#ffffff' : '#000000';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText(person.name, 0, 34);
+
+        // Burbuja de diálogo encima: si está lejos solo muestra "..."
+        if (person.bubble && person.bubbleTimer > 0) {
+          const visibleText = canHear ? person.bubble : '...';
+          drawBubble(context, visibleText, 0, -40, !canHear);
+        }
+      }
+
+      context.restore();
     }
 
-    function clearUserSession() {
-      localStorage.removeItem(LOCAL_SESSION_KEY);
-      updateUIWithUser(null);
+    function drawBubble(context, text, x, y, isDistant = false) {
+      context.save();
+      context.font = isDistant ? '700 13px "Space Grotesk", monospace' : '500 11px Inter, sans-serif';
+      const display = text.length > 34 ? text.slice(0, 34) + '…' : text;
+      const w = Math.max(38, context.measureText(display).width + 18);
+      const h = 25;
+      const bx = x - w / 2;
+      const by = y - h;
+
+      context.fillStyle = isDistant ? 'rgba(255, 255, 255, 0.85)' : '#ffffff';
+      context.strokeStyle = isDistant ? '#52525b' : '#000000';
+      context.lineWidth = 1.8;
+      context.beginPath();
+      context.roundRect(bx, by, w, h, 10);
+      context.fill();
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(x - 4, by + h);
+      context.lineTo(x + 4, by + h);
+      context.lineTo(x, by + h + 5);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      context.fillStyle = isDistant ? '#52525b' : '#000000';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(display, x, by + h / 2);
+      context.restore();
     }
 
-    function updateUIWithUser(userData) {
-      const navUserLabel = document.getElementById('navUserLabel');
-      const navUserBtn = document.getElementById('navUserBtn');
-      const logoutBtn = document.getElementById('logoutBtn');
-      const heroSignInBtn = document.getElementById('heroSignInBtn');
+    function getCameraTransform() {
+      const baseScale = Math.max(canvas.width / WORLD_W, canvas.height / WORLD_H) * SCENE_FILL_BOOST;
+      const scale = baseScale * camera.zoom;
 
-      if (userData && (userData.nombre || userData.email)) {
-        const userName = (userData.nombre || userData.email.split('@')[0]).toUpperCase();
-        const userPhoto = userData.foto_perfil || null;
+      const scaledW = WORLD_W * scale;
+      const scaledH = WORLD_H * scale;
 
-        if (logoutBtn) logoutBtn.classList.remove('hidden');
+      let offsetX = canvas.width / 2 - player.x * scale;
+      let offsetY = canvas.height / 2 - player.y * scale;
 
-        if (navUserBtn) {
-          navUserBtn.onclick = function() { window.location.href = "users.html"; };
-          if (userPhoto) {
-            navUserBtn.innerHTML = '<img src="' + userPhoto + '" class="w-5 h-5 rounded-full object-cover border border-white"><span class="uppercase tracking-wider font-mono text-xs">' + userName + '</span>';
-          } else {
-            navUserBtn.innerHTML = '<i data-lucide="user-check" class="w-3.5 h-3.5"></i><span class="uppercase tracking-wider font-mono text-xs">' + userName + '</span>';
+      // Bloquear bordes de la cámara para que nunca queden espacios ni franjas en blanco
+      if (scaledW <= canvas.width) {
+        offsetX = (canvas.width - scaledW) / 2;
+      } else {
+        offsetX = Math.min(0, Math.max(canvas.width - scaledW, offsetX));
+      }
+
+      if (scaledH <= canvas.height) {
+        offsetY = (canvas.height - scaledH) / 2;
+      } else {
+        offsetY = Math.min(0, Math.max(canvas.height - scaledH, offsetY));
+      }
+
+      return { scale, offsetX, offsetY };
+    }
+
+    function screenToWorld(sx, sy) {
+      const { scale, offsetX, offsetY } = getCameraTransform();
+      return {
+        x: (sx - offsetX) / scale,
+        y: (sy - offsetY) / scale
+      };
+    }
+
+    function updateLoop() {
+      const room = rooms.find(r => r.id === currentRoomId) || rooms[0];
+      const bounds = room.walkBounds || { minX: 45, maxX: WORLD_W - 45, minY: 420, maxY: WORLD_H - 55 };
+      const { minX, maxX, minY, maxY } = bounds;
+
+      // Suavizado del zoom
+      camera.zoom += (camera.targetZoom - camera.zoom) * 0.14;
+      const zoomBadge = document.getElementById('zoomBadge');
+      if (zoomBadge) zoomBadge.textContent = Math.round(camera.zoom * 100) + '%';
+
+      let dx = 0, dy = 0;
+      if (keys['ArrowUp'] || keys['w'] || keys['W']) dy -= 1;
+      if (keys['ArrowDown'] || keys['s'] || keys['S']) dy += 1;
+      if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= 1;
+      if (keys['ArrowRight'] || keys['d'] || keys['D']) dx += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        player.x = Math.max(minX, Math.min(maxX, player.x + (dx / len) * player.speed));
+        player.y = Math.max(minY, Math.min(maxY, player.y + (dy / len) * player.speed));
+        player.targetX = player.x;
+        player.targetY = player.y;
+      } else {
+        const tdx = player.targetX - player.x;
+        const tdy = player.targetY - player.y;
+        const dist = Math.hypot(tdx, tdy);
+        if (dist > 2) {
+          player.x += (tdx / dist) * Math.min(player.speed, dist);
+          player.y += (tdy / dist) * Math.min(player.speed, dist);
+        }
+      }
+
+      if (player.bubbleTimer > 0) player.bubbleTimer--;
+
+      activeBots.forEach(bot => {
+        const bdx = bot.targetX - bot.x;
+        const bdy = bot.targetY - bot.y;
+        const bdist = Math.hypot(bdx, bdy);
+        if (bdist > 2) {
+          bot.x += (bdx / bdist) * 1.4;
+          bot.y += (bdy / bdist) * 1.4;
+        } else if (Math.random() < 0.008) {
+          bot.targetX = Math.max(minX + 30, Math.min(maxX - 30, minX + Math.random() * (maxX - minX)));
+          bot.targetY = Math.max(minY + 15, Math.min(maxY - 15, minY + Math.random() * (maxY - minY)));
+        }
+        if (bot.bubbleTimer > 0) bot.bubbleTimer--;
+      });
+
+      // Dibujar mundo escalado por la cámara (fondo + personas crecen/se achican juntos)
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const { scale, offsetX, offsetY } = getCameraTransform();
+
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      // Relleno base de respaldo para evitar cualquier borde blanco durante la carga
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-200, -200, WORLD_W + 400, WORLD_H + 400);
+
+      // Imagen de fondo de la sala dibujada grande en todo el espacio del mundo
+      const bgImg = getRoomImage(room);
+      if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+        ctx.drawImage(bgImg, 0, 0, WORLD_W, WORLD_H);
+      } else {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+
+      // Marcador de destino al tocar el suelo
+      if (Math.hypot(player.targetX - player.x, player.targetY - player.y) > 5) {
+        ctx.save();
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(player.targetX, player.targetY + 16, 10, 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Personajes un poco más pequeños (0.82) para sentir el espacio más amplio
+      const allChars = [player, ...activeBots].sort((a, b) => a.y - b.y);
+      allChars.forEach(c => {
+        const canHear = isNearPlayer(c);
+        const customApi = window.BookPersonalizacion;
+        const avatarData = c.customChar || (c.isPlayer && customApi && typeof customApi.getCharacterState === 'function' ? customApi.getCharacterState() : null);
+
+        if (c.isPlayer && customApi && typeof customApi.drawWorldAvatar === 'function' && avatarData) {
+          const t = performance.now() / 1000;
+          const moving =
+            Math.hypot(c.targetX - c.x, c.targetY - c.y) > 2 ||
+            keys['ArrowUp'] || keys['w'] || keys['W'] ||
+            keys['ArrowDown'] || keys['s'] || keys['S'] ||
+            keys['ArrowLeft'] || keys['a'] || keys['A'] ||
+            keys['ArrowRight'] || keys['d'] || keys['D'];
+
+          customApi.drawWorldAvatar(ctx, {
+            x: c.x,
+            y: c.y,
+            scale: CHAR_SCALE,
+            walkPhase: moving ? t * 8 : 0,
+            timeSec: t,
+            avatarState: avatarData
+          });
+
+          // Etiqueta de nombre y burbuja del jugador
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(CHAR_SCALE, CHAR_SCALE);
+          ctx.font = '600 11px "Space Grotesk", monospace';
+          const tw = ctx.measureText(c.name).width;
+          const pw = tw + 12;
+          ctx.fillStyle = '#000000';
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(-pw / 2, 26, pw, 16, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(c.name, 0, 34);
+
+          if (c.bubble && c.bubbleTimer > 0) {
+            drawBubble(ctx, c.bubble, 0, -40, false);
           }
+          ctx.restore();
+        } else {
+          drawLittlePerson(ctx, c, c.x, c.y, CHAR_SCALE, true, canHear);
         }
+      });
 
-        if (heroSignInBtn) {
-          heroSignInBtn.innerHTML = '<span>HOLA, ' + userName + ' (IR A PERFIL)</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
-          heroSignInBtn.onclick = function() { window.location.href = "users.html"; };
-        }
-      } else {
-        if (logoutBtn) logoutBtn.classList.add('hidden');
-        if (navUserBtn) {
-          navUserBtn.innerHTML = '<i data-lucide="user" class="w-3.5 h-3.5"></i><span id="navUserLabel" class="uppercase tracking-wider">ENTRAR</span>';
-          navUserBtn.onclick = function() { window.location.href = 'users.html'; };
-        }
-        if (heroSignInBtn) {
-          heroSignInBtn.innerHTML = '<span>Sign in / Registrarse</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
-          heroSignInBtn.onclick = function() { openAuthModal(); };
-        }
-      }
-      if (window.lucide) lucide.createIcons();
+      ctx.restore();
+      requestAnimationFrame(updateLoop);
     }
 
-    window.openAuthModal = function() { clearAlert(); document.getElementById('authModal').classList.remove('hidden'); };
-    window.closeAuthModal = function() { document.getElementById('authModal').classList.add('hidden'); };
+    function resizeWorldCanvas() {
+      const parent = canvas.parentElement;
+      canvas.width = parent.clientWidth;
+      canvas.height = parent.clientHeight;
+    }
 
-    window.switchAuthTab = function(tab) {
-      clearAlert();
-      var isLogin = (tab === 'login');
-      document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
-      document.getElementById('formRegister').classList.toggle('hidden', isLogin);
-      document.getElementById('tabLoginBtn').className = isLogin 
-        ? 'flex-1 py-3 font-bold border-b-2 border-black text-black bg-white transition-all'
-        : 'flex-1 py-3 font-bold text-neutral-500 border-b-2 border-transparent hover:text-black transition-all';
-      document.getElementById('tabRegisterBtn').className = !isLogin 
-        ? 'flex-1 py-3 font-bold border-b-2 border-black text-black bg-white transition-all'
-        : 'flex-1 py-3 font-bold text-neutral-500 border-b-2 border-transparent hover:text-black transition-all';
-    };
+    /* -------------------------------------------------------------------------
+       6. GESTIÓN DE SALAS Y CHAT FLOTANTE POR PROXIMIDAD
+    ------------------------------------------------------------------------- */
+    function enterRoom(roomId) {
+      if (!Array.isArray(rooms) || rooms.length === 0) {
+        rooms = window.BOOK_SALAS && typeof window.BOOK_SALAS.getAll === 'function'
+          ? window.BOOK_SALAS.getAll()
+          : [{
+              id: 'pradera',
+              name: 'Pradera Verde',
+              tag: 'Pública',
+              desc: 'Césped abierto junto al lago y montañas bajo cielo azul.',
+              bgImageUrl: 'Spayn - Reebot 2027 Fondo 4.jpg',
+              walkBounds: { minX: 250, maxX: 1345, minY: 420, maxY: 775 },
+              spawn: { x: 760, y: 590 }
+            }];
+      }
 
-    window.registerUser = async function() {
-      clearAlert();
-      var name = document.getElementById('regName').value.trim();
-      var lastName = document.getElementById('regLastName').value.trim();
-      var age = document.getElementById('regAge').value;
-      var email = document.getElementById('regEmail').value.trim();
-      var password = document.getElementById('regPassword').value;
-      var taste = document.getElementById('regTaste').value;
-      var avatarInput = document.getElementById('regAvatar');
-      var avatarFile = (avatarInput && avatarInput.files) ? avatarInput.files[0] : null;
-      var submitBtn = document.getElementById('regSubmitBtn');
+      const room = rooms.find(r => r.id === roomId) || rooms[0];
+      if (!room) return;
 
-      if (!email || !password || !name) {
-        showAlert("Ingresa tu nombre, correo y contraseña.");
+      currentRoomId = room.id;
+      const bounds = room.walkBounds || { minX: 120, maxX: 1280, minY: 430, maxY: 740 };
+      const spawn = room.spawn || { x: 700, y: 560 };
+
+      document.getElementById('topRoomName').textContent = room.name;
+
+      player.x = spawn.x;
+      player.y = spawn.y;
+      player.targetX = player.x;
+      player.targetY = player.y;
+
+      activeBots = roomBots
+        .filter(b => b.room === room.id)
+        .map((b, i) => {
+          const bx = Math.max(bounds.minX + 60, Math.min(bounds.maxX - 60, bounds.minX + 140 + i * 260));
+          const by = Math.max(bounds.minY + 20, Math.min(bounds.maxY - 20, bounds.minY + 45 + (i % 2) * 65));
+          return {
+            ...b,
+            x: bx,
+            y: by,
+            targetX: bx,
+            targetY: by,
+            bubble: '',
+            bubbleTimer: 0,
+            isPlayer: false
+          };
+        });
+
+      document.getElementById('topOnlineCount').textContent = `${1 + activeBots.length} online`;
+
+      const feed = document.getElementById('chatFeed');
+      feed.innerHTML = '';
+      addSystemChat(`Entraste a ${room.name}`);
+    }
+
+    function addSystemChat(msg) {
+      const feed = document.getElementById('chatFeed');
+      const div = document.createElement('div');
+      div.className = 'text-[10px] font-mono text-center theme-muted py-1';
+      div.textContent = `— ${msg} —`;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function addChatMessage(author, text, isMe = false) {
+      const feed = document.getElementById('chatFeed');
+      const row = document.createElement('div');
+      row.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'font-mono text-[10px] theme-muted mb-0.5 px-1';
+      nameSpan.textContent = author;
+
+      // Color claro transparente distinto según quién envía el mensaje
+      const pastelTints = [
+        'rgba(219, 234, 254, 0.68)', // azul claro transparente
+        'rgba(220, 252, 231, 0.68)', // verde claro transparente
+        'rgba(243, 232, 255, 0.68)', // lila claro transparente
+        'rgba(254, 249, 195, 0.68)', // amarillo claro transparente
+        'rgba(255, 228, 230, 0.68)', // rosa claro transparente
+        'rgba(224, 242, 254, 0.68)'  // celeste claro transparente
+      ];
+      const seedStr = String(author || 'anon');
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+      }
+      const tintBg = pastelTints[hash % pastelTints.length];
+
+      const bubble = document.createElement('div');
+      bubble.className = isMe
+        ? 'border border-black/20 text-neutral-900 px-3 py-1.5 rounded-2xl rounded-br-sm max-w-[85%] break-words font-medium backdrop-blur-sm'
+        : 'border border-black/15 text-neutral-900 px-3 py-1.5 rounded-2xl rounded-bl-sm max-w-[85%] break-words backdrop-blur-sm';
+      bubble.style.backgroundColor = tintBg;
+      bubble.textContent = text;
+
+      row.appendChild(nameSpan);
+      row.appendChild(bubble);
+      feed.appendChild(row);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    let isChatMinimized = false;
+    function toggleChatMinimize() {
+      isChatMinimized = !isChatMinimized;
+      const body = document.getElementById('chatBodyWrapper');
+      const btn = document.getElementById('btnMinimizeChat');
+      body.classList.toggle('hidden', isChatMinimized);
+      btn.innerHTML = isChatMinimized
+        ? '<i data-lucide="plus" class="w-4 h-4"></i>'
+        : '<i data-lucide="minus" class="w-4 h-4"></i>';
+      lucide.createIcons();
+    }
+
+    // Bots conversando: si están lejos se muestra "..." y si te acercas ves el mensaje
+    setInterval(() => {
+      if (activeBots.length === 0) return;
+      const bot = activeBots[Math.floor(Math.random() * activeBots.length)];
+      const msg = bot.phrases[Math.floor(Math.random() * bot.phrases.length)];
+      bot.bubble = msg;
+      bot.bubbleTimer = 260;
+      const heardText = isNearPlayer(bot) ? msg : '...';
+      addChatMessage(bot.name, heardText, false);
+    }, 6000);
+
+    /* -------------------------------------------------------------------------
+       7. HOOKS DE PERSONALIZACIÓN (PARA CONECTAR personalizacion.js) Y SALAS
+    ------------------------------------------------------------------------- */
+    function openCustomizeModal() {
+      if (window.BookPersonalizacion && typeof window.BookPersonalizacion.open === 'function') {
+        window.BookPersonalizacion.open({
+          nickname: player.name,
+          onSave: (savedChar) => {
+            player.name = savedChar.nickname || player.name;
+            player.customChar = savedChar;
+            addSystemChat(`Guardaste tu personaje: ${player.name} ✨`);
+          }
+        });
+      } else {
+        document.getElementById('customizeModal').classList.remove('hidden');
+        if (typeof window.initPersonalizacionUI === 'function') {
+          window.initPersonalizacionUI(player);
+        }
+      }
+    }
+
+    function closeCustomizeModal() {
+      if (window.BookPersonalizacion && typeof window.BookPersonalizacion.close === 'function') {
+        window.BookPersonalizacion.close();
+      }
+      document.getElementById('customizeModal').classList.add('hidden');
+    }
+
+    function openRoomsModal() {
+      const list = document.getElementById('roomsListGrid');
+      list.innerHTML = '';
+      rooms.forEach(r => {
+        const isCurrent = r.id === currentRoomId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full p-3 rounded-xl border text-left flex items-center justify-between transition ${
+          isCurrent ? 'theme-accent-btn font-semibold' : 'theme-surface-solid hover:opacity-85'
+        }`;
+        btn.innerHTML = `
+          <div>
+            <div class="font-bold text-sm flex items-center gap-2">
+              <span>${r.name}</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-full border border-current/25">${r.tag}</span>
+            </div>
+            <p class="text-[11px] opacity-80 mt-0.5">${r.desc}</p>
+          </div>
+          <span class="font-mono text-xs">${isCurrent ? 'Aquí' : 'Entrar →'}</span>
+        `;
+        btn.onclick = () => {
+          enterRoom(r.id);
+          closeRoomsModal();
+        };
+        list.appendChild(btn);
+      });
+      document.getElementById('roomsModal').classList.remove('hidden');
+    }
+
+    function closeRoomsModal() {
+      document.getElementById('roomsModal').classList.add('hidden');
+    }
+
+    document.getElementById('quickPrivateRoomForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newPrivateRoomInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const baseTemplate = rooms[rooms.length % 2];
+      const newRoom = {
+        id: 'priv-' + Date.now(),
+        name,
+        tag: 'Privada',
+        desc: `Sala creada por @${player.name}`,
+        bgImageUrl: baseTemplate.bgImageUrl,
+        walkBounds: baseTemplate.walkBounds,
+        spawn: baseTemplate.spawn
+      };
+
+      // Guardar en salas.js y refrescar el array local
+      if (window.BOOK_SALAS) {
+        window.BOOK_SALAS.add(newRoom);
+        rooms = window.BOOK_SALAS.getAll();
+      } else {
+        rooms.push(newRoom);
+      }
+
+      input.value = '';
+      enterRoom(newRoom.id);
+      closeRoomsModal();
+    });
+
+    /* -------------------------------------------------------------------------
+       8. CONTROLES DE MOVIMIENTO, ZOOM CON RUEDA E INICIALIZACIÓN
+    ------------------------------------------------------------------------- */
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const worldPos = screenToWorld(sx, sy);
+
+      const room = rooms.find(r => r.id === currentRoomId) || rooms[0];
+      const bounds = room.walkBounds || { minX: 45, maxX: WORLD_W - 45, minY: 420, maxY: WORLD_H - 55 };
+
+      // Si agarra la cabecita del jugador, arrastra directamente al personaje
+      if (isPointerOnPlayerHead(worldPos.x, worldPos.y)) {
+        isDraggingPlayerHead = true;
+        canvas.setPointerCapture(e.pointerId);
+        player.x = Math.max(bounds.minX, Math.min(bounds.maxX, worldPos.x));
+        player.y = Math.max(bounds.minY, Math.min(bounds.maxY, worldPos.y + 17 * CHAR_SCALE));
+        player.targetX = player.x;
+        player.targetY = player.y;
         return;
       }
 
-      try {
-        submitBtn.disabled = true;
-        submitBtn.innerText = "REGISTRANDO...";
-
-        var photoURL = "";
-        if (avatarFile) {
-          photoURL = await new Promise(function(resolve) {
-            var reader = new FileReader();
-            reader.onload = function(e) { resolve(e.target.result); };
-            reader.onerror = function() { resolve(""); };
-            reader.readAsDataURL(avatarFile);
-          });
-        }
-
-        var authResp = await supabaseClient.auth.signUp({
-          email: email,
-          password: password,
-          options: { 
-            data: { 
-              nombre: name, 
-              apellido: lastName, 
-              edad: age ? Number(age) : null, 
-              gustos: taste || "movie",
-              foto_perfil: photoURL
-            } 
-          }
-        });
-
-        if (authResp.error) throw authResp.error;
-
-        var user = authResp.data.user;
-        var userProfile = {
-          id: user ? user.id : "user_" + Date.now(),
-          email: email,
-          nombre: name,
-          apellido: lastName,
-          edad: age ? Number(age) : null,
-          gustos: taste || "movie",
-          foto_perfil: photoURL
-        };
-
-        saveUserSession(userProfile);
-        showAlert("¡Registrado con éxito!", false);
-        setTimeout(function() { 
-          window.closeAuthModal(); 
-          window.location.href = "users.html"; 
-        }, 1000);
-
-      } catch (error) {
-        console.error("Error en Registro:", error);
-        showAlert(error.message || "Error al registrarse en el sistema.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerText = "Completar Registro";
-      }
-    };
-
-    window.loginWithEmail = async function() {
-      clearAlert();
-      var email = document.getElementById('loginEmail').value.trim();
-      var password = document.getElementById('loginPassword').value;
-      var submitBtn = document.getElementById('loginSubmitBtn');
-
-      try {
-        submitBtn.disabled = true;
-        submitBtn.innerText = "ENTRANDO...";
-
-        var loginResp = await supabaseClient.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
-
-        if (loginResp.error) throw loginResp.error;
-
-        var user = loginResp.data.user;
-        var uMeta = user.user_metadata || {};
-        var userProfile = {
-          id: user.id,
-          email: user.email,
-          nombre: uMeta.nombre || email.split('@')[0],
-          apellido: uMeta.apellido || "",
-          edad: uMeta.edad || null,
-          gustos: uMeta.gustos || "movie",
-          foto_perfil: uMeta.foto_perfil || ""
-        };
-
-        saveUserSession(userProfile);
-        showAlert("¡Sesión iniciada correctamente!", false);
-        setTimeout(function() { 
-          window.closeAuthModal(); 
-          window.location.href = "users.html"; 
-        }, 800);
-      } catch (error) {
-        console.error("Login Error:", error);
-        showAlert(error.message || "Correo o contraseña incorrectos.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerText = "Entrar a mi espacio";
-      }
-    };
-
-    window.loginWithGoogle = async function() {
-      clearAlert();
-      try {
-        var oauthResp = await supabaseClient.auth.signInWithOAuth({
-          provider: 'google',
-          options: { redirectTo: window.location.origin + window.location.pathname }
-        });
-        if (oauthResp && oauthResp.error) throw oauthResp.error;
-      } catch (error) {
-        showAlert("Error Google: " + error.message);
-      }
-    };
-
-    window.logoutUser = async function() {
-      try { await supabaseClient.auth.signOut(); } catch(e){}
-      clearUserSession();
-      window.location.reload();
-    };
-
-    // Inicialización al cargar la página
-    document.addEventListener('DOMContentLoaded', async function() {
-      // Verificar si hay sesión activa en Supabase
-      try {
-        const { data } = await supabaseClient.auth.getSession();
-        if (data && data.session && data.session.user) {
-          const user = data.session.user;
-          const meta = user.user_metadata || {};
-          const activeProfile = {
-            id: user.id,
-            email: user.email,
-            nombre: meta.nombre || user.email.split('@')[0],
-            apellido: meta.apellido || '',
-            edad: meta.edad || null,
-            gustos: meta.gustos || 'movie',
-            foto_perfil: meta.foto_perfil || ''
-          };
-          saveUserSession(activeProfile);
-        } else {
-          var savedUser = getStoredUserSession();
-          if (savedUser) {
-            updateUIWithUser(savedUser);
-          }
-        }
-      } catch (e) {
-        var savedUser = getStoredUserSession();
-        if (savedUser) updateUIWithUser(savedUser);
-      }
+      player.targetX = Math.max(bounds.minX, Math.min(bounds.maxX, worldPos.x));
+      player.targetY = Math.max(bounds.minY, Math.min(bounds.maxY, worldPos.y));
     });
 
-    supabaseClient.auth.onAuthStateChange(async function(event, session) {
-      if (session && session.user) {
-        var user = session.user;
-        var uMeta = user.user_metadata || {};
-        var activeProfile = {
-          id: user.id,
-          email: user.email,
-          nombre: uMeta.nombre || user.email.split('@')[0],
-          apellido: uMeta.apellido || '',
-          edad: uMeta.edad || null,
-          gustos: uMeta.gustos || 'movie',
-          foto_perfil: uMeta.foto_perfil || ''
-        };
-        saveUserSession(activeProfile);
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDraggingPlayerHead) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const worldPos = screenToWorld(sx, sy);
+
+      const room = rooms.find(r => r.id === currentRoomId) || rooms[0];
+      const bounds = room.walkBounds || { minX: 45, maxX: WORLD_W - 45, minY: 420, maxY: WORLD_H - 55 };
+
+      player.x = Math.max(bounds.minX, Math.min(bounds.maxX, worldPos.x));
+      player.y = Math.max(bounds.minY, Math.min(bounds.maxY, worldPos.y + 17 * CHAR_SCALE));
+      player.targetX = player.x;
+      player.targetY = player.y;
+    });
+
+    function stopDraggingPlayerHead(e) {
+      if (!isDraggingPlayerHead) return;
+      isDraggingPlayerHead = false;
+      if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    canvas.addEventListener('pointerup', stopDraggingPlayerHead);
+    canvas.addEventListener('pointercancel', stopDraggingPlayerHead);
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      adjustZoom(delta);
+    }, { passive: false });
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      keys[e.key] = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.key] = false;
+    });
+
+    // Exponer estado globalmente para que personalizacion.js pueda leer y actualizar al personaje
+    window.BOOK_WORLD = {
+      player,
+      COLOR_OPTIONS,
+      drawLittlePerson,
+      closeCustomizeModal
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Ya no arrancamos el juego aquí directamente, esperamos a que Firebase diga si hay sesión.
+      startLoadingSequence(); 
+      
+      // Si Firebase tarda en responder o falla, arrancamos de respaldo a los 20 segundos
+      setTimeout(() => {
+        if (!isWorldInitialized) {
+          console.warn("Timeout de Firebase: arrancando mundo en modo invitado.");
+          document.getElementById('loadingScreen').classList.add('hidden');
+          document.getElementById('welcomeModal').classList.remove('hidden');
+        }
+      }, 21000);
+    });
+
+    // Escuchar cambios en el estado de autenticación
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        // El usuario ya está logueado (sesión persistente)
+        console.log("Sesión activa para:", user.email);
+        // Podrías actualizar player.name aquí también si quieres
+        player.name = user.displayName || 'AmigoBook';
+      } else {
+        console.log("No hay usuario logueado.");
       }
     });
   </script>
-
-
+  <!-- SDK de Firebase (Versión Namespaced para fácil integración) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <!-- Archivo externo con las salas y su caché de imágenes -->
+  <script src="salas.js"></script>
+  <!-- Archivo externo listo para el estudio de personalización -->
+  <script src="personalizacion.js"></script>
 </body>
 </html>
