@@ -14,7 +14,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Firebase SDK -->
+  <!-- Firebase SDK (versión compat para uso con firebase.* en navegador) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -43,10 +43,10 @@
   </script>
 
   <style>
-    /* Cuadrícula técnica editorial heredada de index.html */
+    /* Cuadrícula técnica editorial */
     .bg-grid-pattern {
       background-color: var(--bg-main, #f7f7f8);
-      background-image: 
+      background-image:
         linear-gradient(to right, var(--grid-line-1, rgba(0, 0, 0, 0.06)) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid-line-1, rgba(0, 0, 0, 0.06)) 1px, transparent 1px),
         linear-gradient(to right, var(--grid-line-2, rgba(0, 0, 0, 0.12)) 1px, transparent 1px),
@@ -136,7 +136,6 @@
       --glass-blur: blur(12px);
     }
 
-    /* Frutiger Aero de tonos verdes suaves y reflejos cristalinos */
     [data-theme="aero"] {
       --bg-main: #dff7ea;
       --surface: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(214,249,230,0.78) 100%);
@@ -184,52 +183,6 @@
       color: var(--accent-text);
     }
 
-    /* Esquinas técnicas tipo visor editorial */
-    .corner-bracket {
-      position: relative;
-    }
-    .corner-bracket::before {
-      content: "┌";
-      position: absolute;
-      top: -6px;
-      left: -6px;
-      font-size: 14px;
-      line-height: 1;
-      color: var(--text-main);
-      font-family: 'Space Grotesk', monospace;
-    }
-    .corner-bracket::after {
-      content: "┐";
-      position: absolute;
-      top: -6px;
-      right: -6px;
-      font-size: 14px;
-      line-height: 1;
-      color: var(--text-main);
-      font-family: 'Space Grotesk', monospace;
-    }
-    .corner-bracket-bottom::before {
-      content: "└";
-      position: absolute;
-      bottom: -6px;
-      left: -6px;
-      font-size: 14px;
-      line-height: 1;
-      color: var(--text-main);
-      font-family: 'Space Grotesk', monospace;
-    }
-    .corner-bracket-bottom::after {
-      content: "┘";
-      position: absolute;
-      bottom: -6px;
-      right: -6px;
-      font-size: 14px;
-      line-height: 1;
-      color: var(--text-main);
-      font-family: 'Space Grotesk', monospace;
-    }
-
-    /* Animación suave de flotación para la Blueberry Pixel Art */
     @keyframes pixelFloat {
       0%, 100% { transform: translateY(0px) rotate(-2deg); }
       50% { transform: translateY(-10px) rotate(2deg); }
@@ -238,7 +191,6 @@
       animation: pixelFloat 2.8s ease-in-out infinite;
     }
 
-    /* Animación del grafiti borroso armándose en el fondo de carga (20 segundos) */
     @keyframes graffitiAssemble {
       0% {
         opacity: 0;
@@ -260,7 +212,7 @@
       }
     }
     .graffiti-bg-layer {
-      animation: graffitiAssemble 18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: graffitiAssemble 8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes pulseSpray {
@@ -271,7 +223,6 @@
       animation: pulseSpray 4s ease-in-out infinite;
     }
 
-    /* Scrollbar minimalista */
     .thin-scroll::-webkit-scrollbar {
       width: 4px;
     }
@@ -295,11 +246,9 @@
 <body data-theme="light" class="bg-grid-pattern font-sans antialiased h-screen overflow-hidden flex flex-col" style="color: var(--text-main);">
 
   <!-- =========================================================================
-       1. PANTALLA DE CARGA (20 SEGUNDOS + GRAFFITI BORROSO + PIXEL BLUEBERRY)
+       1. PANTALLA DE CARGA (CON SALIDA RÁPIDA Y GARANTIZADA)
   ========================================================================== -->
-  <div id="loadingScreen" class="fixed inset-0 z-50 bg-[#f7f7f8] text-black flex flex-col items-center justify-center p-6 transition-opacity duration-700">
-    
-    <!-- Fondo con grafiti borroso armándose -->
+  <div id="loadingScreen" class="fixed inset-0 z-50 bg-[#f7f7f8] text-black flex flex-col items-center justify-center p-6 transition-opacity duration-500">
     <div class="absolute inset-0 overflow-hidden pointer-events-none flex items-center justify-center select-none">
       <div class="spray-blob absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-blue-500/30 blur-3xl -translate-x-24 -translate-y-12"></div>
       <div class="spray-blob absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-indigo-600/25 blur-3xl translate-x-24 translate-y-16" style="animation-delay: 1.2s;"></div>
@@ -315,10 +264,7 @@
       </div>
     </div>
 
-    <!-- Contenido central nítido encima del grafiti borroso -->
     <div class="relative z-10 flex flex-col items-center text-center max-w-sm w-full">
-      
-      <!-- Blueberry hecha con píxeles flotando suavemente (Único ícono de Blueberry) -->
       <div class="animate-pixel-float mb-5 drop-shadow-[0_12px_18px_rgba(37,99,235,0.28)]">
         <svg width="92" height="92" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
           <rect x="7" y="1" width="2" height="1" fill="#166534"/>
@@ -348,34 +294,35 @@
         </svg>
       </div>
 
-      <!-- Texto "Espera un poco..." cambiando en varios idiomas -->
       <div class="min-h-[36px] flex items-center justify-center">
         <p id="loadingPhrase" class="font-mono text-base sm:text-lg font-bold tracking-tight text-black transition-opacity duration-300">
           Espera un poco...
         </p>
       </div>
 
-      <!-- Barra de progreso de 20 segundos -->
       <div class="w-52 h-1.5 bg-black/10 rounded-full overflow-hidden mt-3 border border-black/20">
-        <div id="loadingBar" class="h-full bg-black rounded-full transition-all duration-300" style="width: 0%;"></div>
+        <div id="loadingBar" class="h-full bg-black rounded-full transition-all duration-200" style="width: 0%;"></div>
       </div>
 
       <span id="loadingTimerLabel" class="font-mono text-[10px] uppercase tracking-widest text-neutral-500 mt-3">
-        PREPARANDO SALAS · 20s
+        PREPARANDO SALAS · 3s
       </span>
-      <span class="font-mono text-[10px] uppercase tracking-widest text-neutral-400 mt-1">
+
+      <button type="button" onclick="skipLoadingNow()" class="mt-4 px-4 py-1.5 rounded-full border border-black/25 bg-white/80 hover:bg-white font-mono text-[10px] uppercase tracking-wider text-black transition">
+        Entrar ahora →
+      </button>
+
+      <span class="font-mono text-[10px] uppercase tracking-widest text-neutral-400 mt-2">
         BOOK / SOCIAL SITE — LUIZABETH'S.STUDIOS
       </span>
     </div>
   </div>
 
   <!-- =========================================================================
-       2. MODAL AMABLE DE REGISTRO / CREAR CUENTA (CON ÍCONO PIXEL BLUEBERRY)
+       2. MODAL AMABLE DE REGISTRO / INICIO DE SESIÓN
   ========================================================================== -->
   <div id="welcomeModal" class="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 hidden">
     <div class="theme-surface-solid w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden relative font-sans max-h-[94vh] flex flex-col">
-      
-      <!-- Cabecera editorial con el mismo ícono de la blueberry en píxeles -->
       <div class="p-5 sm:p-6 bg-neutral-950 text-white border-b border-black flex items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2 mb-1">
@@ -387,7 +334,6 @@
           </h2>
         </div>
 
-        <!-- Mismo ícono Blueberry en píxeles -->
         <div class="flex-shrink-0">
           <svg class="w-14 h-14 drop-shadow-[0_4px_10px_rgba(59,130,246,0.45)]" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
             <rect x="7" y="1" width="2" height="1" fill="#166534"/>
@@ -418,7 +364,6 @@
         </div>
       </div>
 
-      <!-- Pestañas Crear Cuenta / Ya tengo cuenta -->
       <div class="flex border-b border-black/15 font-mono text-xs bg-neutral-100 text-black">
         <button type="button" id="tabRegister" onclick="switchWelcomeTab('register')" class="flex-1 py-2.5 font-bold border-b-2 border-black text-black bg-white transition-all">
           CREAR CUENTA
@@ -428,8 +373,9 @@
         </button>
       </div>
 
-      <!-- Contenido de formularios -->
       <div class="p-5 sm:p-6 overflow-y-auto thin-scroll">
+        <div id="authFeedback" class="hidden mb-3 px-3 py-2 rounded-lg text-xs font-mono border"></div>
+
         <form id="registerForm" class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -465,26 +411,26 @@
 
           <div>
             <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Contraseña *</label>
-            <input id="regPass" type="password" minlength="4" required placeholder="••••••••"
+            <input id="regPass" type="password" minlength="6" required placeholder="Mínimo 6 caracteres"
               class="w-full px-3 py-2 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500 transition-colors" />
           </div>
 
-          <div class="pt-2">
+          <div class="pt-2 space-y-2">
             <button type="submit" class="w-full py-3 theme-accent-btn font-mono text-xs uppercase tracking-widest rounded-full hover:opacity-90 transition-all shadow-md flex items-center justify-center gap-2 font-bold">
               <span>Entrar a BOOK</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
-          </div>
 
-          <p class="text-[11px] text-center theme-muted font-mono pt-1">
-            Entrarás como una personita en blanco lista para personalizarse ✨
-          </p>
+            <button type="button" onclick="enterGuestMode()" class="w-full py-2 border border-current/25 rounded-full font-mono text-[11px] uppercase tracking-wider theme-muted hover:opacity-85 transition">
+              Entrar como invitado sin cuenta
+            </button>
+          </div>
         </form>
 
         <form id="loginForm" class="space-y-4 hidden">
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Correo o Usuario</label>
-            <input id="loginUser" type="text" required placeholder="tu@correo.com o @apodo"
+            <label class="block font-mono text-[10px] uppercase tracking-wider theme-muted mb-1">Correo electrónico</label>
+            <input id="loginUser" type="email" required placeholder="tu@correo.com"
               class="w-full px-3.5 py-2.5 border border-current/30 bg-transparent rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500" />
           </div>
 
@@ -497,20 +443,21 @@
           <button type="submit" class="w-full py-3 theme-accent-btn font-mono text-xs uppercase tracking-widest rounded-full hover:opacity-90 transition-all shadow-md font-bold">
             Iniciar sesión
           </button>
+
+          <button type="button" onclick="enterGuestMode()" class="w-full py-2 border border-current/25 rounded-full font-mono text-[11px] uppercase tracking-wider theme-muted hover:opacity-85 transition">
+            Entrar como invitado sin cuenta
+          </button>
         </form>
       </div>
     </div>
   </div>
 
   <!-- =========================================================================
-       3. BARRA SUPERIOR DE NAVEGACIÓN (ESTÉTICA EDITORIAL BOOK + TEMAS)
+       3. BARRA SUPERIOR DE NAVEGACIÓN
   ========================================================================== -->
   <header class="w-full theme-surface aero-gloss border-b px-3 sm:px-6 md:px-8 py-2.5 flex items-start sm:items-center justify-between gap-2 z-30 flex-shrink-0">
-    
-    <!-- IZQUIERDA: Logo BOOK + Pixel Blueberry + Debajo "Seguro y confiable" -> info.html -->
     <div class="flex flex-col items-start">
       <div class="flex items-center gap-2">
-        <!-- Mismo ícono Blueberry en píxeles al lado de BOOK -->
         <svg class="w-8 h-8 sm:w-9 sm:h-9 flex-shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
           <rect x="7" y="1" width="2" height="1" fill="#166534"/>
           <rect x="9" y="1" width="3" height="1" fill="#4ade80"/>
@@ -546,17 +493,13 @@
         </span>
       </div>
 
-      <!-- Enlace directo a info.html debajo del logo a la izquierda -->
       <a href="info.html" class="mt-1 inline-flex items-center gap-1 text-[11px] font-mono theme-muted hover:opacity-100 transition-opacity group">
         <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500 group-hover:scale-110 transition-transform"></i>
         <span class="underline decoration-current/40 underline-offset-2">Seguro y confiable</span>
       </a>
     </div>
 
-    <!-- DERECHA: Selector de Tema | Sala + Online | Personalizarme | Cambiar Sala -->
     <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-      
-      <!-- Selector de temas (Claro, Oscuro, Negro, Morado, Rojo Cereza, Frutiger Aero) -->
       <div class="relative flex items-center">
         <select id="themeSelector" onchange="applyTheme(this.value)" aria-label="Cambiar tema visual"
           class="theme-surface-solid aero-gloss border rounded-full pl-2.5 pr-6 py-1.5 text-[11px] font-mono font-semibold focus:outline-none cursor-pointer shadow-sm">
@@ -569,7 +512,6 @@
         </select>
       </div>
 
-      <!-- Indicador Sala & Online -->
       <div class="flex items-center gap-1.5 theme-surface-solid aero-gloss border px-3 py-1.5 rounded-full text-xs font-mono shadow-sm">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         <span class="theme-muted hidden lg:inline">SALA:</span>
@@ -578,30 +520,24 @@
         <span id="topOnlineCount" class="font-semibold">4 online</span>
       </div>
 
-      <!-- Botón Personalizarme (conectado para personalizacion.js) -->
       <button id="btnOpenPersonalizar" onclick="openCustomizeModal()" class="inline-flex items-center gap-1.5 theme-accent-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition-all shadow-sm hover:opacity-90 active:scale-95">
         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
         <span>Personalizarme</span>
       </button>
 
-      <!-- Botón Seleccionar Sala Nueva -->
       <button onclick="openRoomsModal()" class="inline-flex items-center gap-1.5 theme-surface-solid aero-gloss border px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition-all shadow-sm hover:opacity-85 active:scale-95">
         <i data-lucide="door-open" class="w-3.5 h-3.5"></i>
         <span>Cambiar sala</span>
       </button>
-
     </div>
   </header>
 
   <!-- =========================================================================
-       4. ÁREA PRINCIPAL DEL MUNDO 2D (ESCENARIO CON ZOOM + CHAT PROXIMIDAD)
+       4. ÁREA PRINCIPAL DEL MUNDO 2D
   ========================================================================== -->
   <main class="relative flex-1 w-full overflow-hidden">
-    
-    <!-- Lienzo 2D donde se renderiza el escenario de imagen con zoom y las personitas -->
     <canvas id="worldCanvas"></canvas>
 
-    <!-- Controles de Zoom suave abajo a la izquierda -->
     <div class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 flex flex-col gap-2">
       <div class="inline-flex items-center gap-1 theme-surface aero-gloss border rounded-full p-1 shadow-md font-mono text-xs w-fit">
         <button type="button" onclick="adjustZoom(-0.15)" class="w-7 h-7 rounded-full hover:bg-black/10 flex items-center justify-center font-bold" title="Alejar cámara">−</button>
@@ -616,7 +552,6 @@
         <span>ACÉRCATE A ALGUIEN PARA LEER LO QUE DICE (SI ESTÁ LEJOS VERÁS ...)</span>
       </div>
 
-      <!-- Control para ajustar qué tan rápido o lento se mueve el personaje -->
       <div class="inline-flex items-center gap-2 theme-surface aero-gloss border rounded-full px-3 py-1 shadow-md font-mono text-[10px] w-fit">
         <span class="theme-muted uppercase font-bold">Velocidad:</span>
         <input id="speedSlider" type="range" min="1.5" max="10" step="0.5" value="4.2" oninput="setPlayerSpeed(this.value)"
@@ -625,12 +560,8 @@
       </div>
     </div>
 
-    <!-- =======================================================================
-         VENTANA DE CHAT FLOTANTE COMPACTA (A LA DERECHA)
-    ======================================================================== -->
+    <!-- VENTANA DE CHAT FLOTANTE -->
     <aside id="floatingChatCard" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 w-[calc(100vw-1.5rem)] max-w-[310px] theme-surface aero-gloss border theme-border-strong rounded-2xl shadow-2xl z-20 flex flex-col overflow-hidden transition-all duration-300">
-      
-      <!-- Cabecera del chat flotante -->
       <div class="px-3.5 py-2.5 bg-neutral-950 text-white flex items-center justify-between border-b border-black">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-blue-400"></span>
@@ -641,13 +572,9 @@
         </button>
       </div>
 
-      <!-- Cuerpo colapsable del chat -->
       <div id="chatBodyWrapper" class="flex flex-col">
-        <div id="chatFeed" class="h-44 sm:h-52 p-3 overflow-y-auto thin-scroll space-y-2 text-xs">
-          <!-- Mensajes dinámicos -->
-        </div>
+        <div id="chatFeed" class="h-44 sm:h-52 p-3 overflow-y-auto thin-scroll space-y-2 text-xs"></div>
 
-        <!-- Emojis rápidos -->
         <div class="px-2.5 py-1.5 border-t border-current/10 flex items-center gap-1">
           <button type="button" onclick="sendQuickEmoji('🫐')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">🫐</button>
           <button type="button" onclick="sendQuickEmoji('👋')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">👋</button>
@@ -656,7 +583,6 @@
           <button type="button" onclick="sendQuickEmoji('🎨')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">🎨</button>
         </div>
 
-        <!-- Formulario de envío -->
         <form id="chatSendForm" class="p-2 border-t border-current/15 flex items-center gap-1.5">
           <input id="chatMessageInput" type="text" maxlength="90" autocomplete="off" placeholder="Habla y diviértete..."
             class="flex-1 min-w-0 bg-black/5 border border-current/20 focus:border-blue-500 focus:outline-none rounded-full px-3 py-1.5 text-xs font-sans" />
@@ -666,11 +592,10 @@
         </form>
       </div>
     </aside>
-
   </main>
 
   <!-- =========================================================================
-       5. MODAL CONTENEDOR DE PERSONALIZACIÓN (LISTO PARA personalizacion.js)
+       5. MODAL CONTENEDOR DE PERSONALIZACIÓN
   ========================================================================== -->
   <div id="customizeModal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div id="customizeModalContainer" class="theme-surface-solid aero-gloss w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden">
@@ -684,7 +609,6 @@
         </button>
       </div>
 
-      <!-- Zona preparada para montar personalizacion.js -->
       <div id="personalizacionMount" class="p-6 text-center space-y-3 font-mono text-xs">
         <p class="theme-muted">Panel ampliado listo para conectar <strong>personalizacion.js</strong>.</p>
         <button onclick="closeCustomizeModal()" class="px-5 py-2 theme-accent-btn rounded-full font-bold uppercase">
@@ -698,11 +622,7 @@
        6. MODAL: SELECCIONAR UNA SALA NUEVA
   ========================================================================== -->
   <div id="roomsModal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4">
-    <!-- max-h-[85vh] limita la altura al 85% de la pantalla -->
-    <!-- flex flex-col permite que el header quede fijo y solo scrollee la lista -->
     <div class="theme-surface-solid aero-gloss w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-      
-      <!-- Cabecera fija -->
       <div class="p-4 bg-neutral-950 text-white flex items-center justify-between flex-shrink-0">
         <div>
           <span class="font-mono text-[10px] text-neutral-400 uppercase tracking-widest block">EXPLORAR ESPACIOS</span>
@@ -713,11 +633,9 @@
         </button>
       </div>
 
-      <!-- Lista con Scroll (flex-1 y overflow-y-auto) -->
       <div class="flex-1 overflow-y-auto thin-scroll p-5 space-y-3">
         <div id="roomsListGrid" class="space-y-2"></div>
 
-        <!-- Crear sala privada rápida -->
         <form id="quickPrivateRoomForm" class="pt-3 border-t border-current/15 flex gap-2">
           <input id="newPrivateRoomInput" type="text" maxlength="20" required placeholder="Nombre nueva sala privada..."
             class="flex-1 px-3 py-2 border border-current/30 bg-transparent rounded-full text-xs font-mono focus:outline-none focus:border-blue-500" />
@@ -729,14 +647,30 @@
     </div>
   </div>
 
+  <!-- Archivos externos opcionales -->
+  <script src="salas.js"></script>
+  <script src="personalizacion.js"></script>
+
   <!-- =========================================================================
-       LÓGICA JAVASCRIPT
+       LÓGICA JAVASCRIPT (SIN MÓDULOS ROTOS NI BLOQUEOS DE CARGA)
   ========================================================================== -->
   <script>
-    lucide.createIcons();
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+
+    function showAuthFeedback(message, isError = true) {
+      const box = document.getElementById('authFeedback');
+      if (!box) return;
+      box.textContent = message;
+      box.classList.remove('hidden');
+      box.className = isError
+        ? 'mb-3 px-3 py-2 rounded-lg text-xs font-mono border border-rose-500/40 bg-rose-500/10 text-rose-700'
+        : 'mb-3 px-3 py-2 rounded-lg text-xs font-mono border border-emerald-500/40 bg-emerald-500/10 text-emerald-700';
+    }
 
     /* -------------------------------------------------------------------------
-       1. SELECTOR DE TEMAS VISUALES (6 MODOS)
+       1. TEMAS VISUALES
     ------------------------------------------------------------------------- */
     function applyTheme(themeKey) {
       document.body.setAttribute('data-theme', themeKey);
@@ -755,7 +689,7 @@
     })();
 
     /* -------------------------------------------------------------------------
-       2. PANTALLA DE CARGA DE 20 SEGUNDOS ("Espera un poco..." en varios idiomas)
+       2. PANTALLA DE CARGA CON SALIDA GARANTIZADA (3.5s + BOTÓN INMEDIATO)
     ------------------------------------------------------------------------- */
     const LOADING_PHRASES = [
       "Espera un poco...",
@@ -763,65 +697,124 @@
       "Attends un peu...",
       "Aspetta un po'...",
       "少し待って...",
-      "Warte kurz...",
-      "잠시만 기다려주세요...",
-      "Espere um pouco..."
+      "Warte kurz..."
     ];
+
+    let loadingFinished = false;
+    let loadingRafId = null;
+    let phraseIntervalId = null;
+
+    function finishLoadingScreen(showWelcomeIfNeeded = true) {
+      if (loadingFinished) return;
+      loadingFinished = true;
+
+      if (loadingRafId) cancelAnimationFrame(loadingRafId);
+      if (phraseIntervalId) clearInterval(phraseIntervalId);
+
+      const screenEl = document.getElementById('loadingScreen');
+      const barEl = document.getElementById('loadingBar');
+      if (barEl) barEl.style.width = '100%';
+
+      if (screenEl) {
+        screenEl.style.opacity = '0';
+        setTimeout(() => {
+          screenEl.classList.add('hidden');
+          screenEl.style.display = 'none';
+
+          if (!isWorldInitialized) {
+            initWorldIfNeeded();
+          }
+
+          const hasActiveUser = Boolean(auth && auth.currentUser);
+          if (showWelcomeIfNeeded && !hasActiveUser && !guestEntered) {
+            document.getElementById('welcomeModal').classList.remove('hidden');
+          }
+        }, 300);
+      }
+    }
+
+    function skipLoadingNow() {
+      finishLoadingScreen(true);
+    }
 
     function startLoadingSequence() {
       const phraseEl = document.getElementById('loadingPhrase');
       const barEl = document.getElementById('loadingBar');
       const timerLabel = document.getElementById('loadingTimerLabel');
-      const screenEl = document.getElementById('loadingScreen');
 
-      const TOTAL_DURATION_MS = 20000; // 20 segundos exactos
+      const TOTAL_DURATION_MS = 3200; // Ágil para no quedarse pegado
       const startTime = performance.now();
       let phraseIdx = 0;
 
-      const phraseInterval = setInterval(() => {
+      phraseIntervalId = setInterval(() => {
+        if (!phraseEl) return;
         phraseIdx = (phraseIdx + 1) % LOADING_PHRASES.length;
         phraseEl.style.opacity = '0';
         setTimeout(() => {
           phraseEl.textContent = LOADING_PHRASES[phraseIdx];
           phraseEl.style.opacity = '1';
-        }, 180);
-      }, 2200);
+        }, 120);
+      }, 900);
 
       function stepProgress(now) {
+        if (loadingFinished) return;
         const elapsed = now - startTime;
         const ratio = Math.min(1, elapsed / TOTAL_DURATION_MS);
         const pct = Math.floor(ratio * 100);
         const remainingSec = Math.max(0, Math.ceil((TOTAL_DURATION_MS - elapsed) / 1000));
 
-        barEl.style.width = pct + '%';
-        if (timerLabel) {
-          timerLabel.textContent = `PREPARANDO SALAS · ${remainingSec}s`;
-        }
+        if (barEl) barEl.style.width = pct + '%';
+        if (timerLabel) timerLabel.textContent = `PREPARANDO SALAS · ${remainingSec}s`;
 
         if (ratio < 1) {
-          requestAnimationFrame(stepProgress);
+          loadingRafId = requestAnimationFrame(stepProgress);
         } else {
-          clearInterval(phraseInterval);
-          setTimeout(() => {
-            screenEl.style.opacity = '0';
-            setTimeout(() => {
-              screenEl.classList.add('hidden');
-              document.getElementById('welcomeModal').classList.remove('hidden');
-            }, 650);
-          }, 250);
+          finishLoadingScreen(true);
         }
       }
 
-      requestAnimationFrame(stepProgress);
+      loadingRafId = requestAnimationFrame(stepProgress);
     }
 
     /* -------------------------------------------------------------------------
-       3. REGISTRO AMABLE / INICIO DE SESIÓN
+       3. FIREBASE AUTH + FIRESTORE (CON RESPALDO SEGURO EN MODO INVITADO)
     ------------------------------------------------------------------------- */
+    const firebaseConfig = {
+      apiKey: "AIzaSyDuDvhn8SxMecx9tV_jMMRgE5aUDumbXkg",
+      authDomain: "book-c164e.firebaseapp.com",
+      projectId: "book-c164e",
+      storageBucket: "book-c164e.firebasestorage.app",
+      messagingSenderId: "691805528609",
+      appId: "1:691805528609:web:29c2f7e09cc84301f9f960",
+      measurementId: "G-KSQVPGDP2D"
+    };
+
+    let auth = null;
+    let db = null;
+    let firebaseReady = false;
+    let isWorldInitialized = false;
+    let guestEntered = false;
+    let unsubscribeChat = null;
+
+    try {
+      if (window.firebase && typeof window.firebase.initializeApp === 'function') {
+        const app = window.firebase.apps && window.firebase.apps.length
+          ? window.firebase.app()
+          : window.firebase.initializeApp(firebaseConfig);
+        auth = window.firebase.auth(app);
+        db = window.firebase.firestore(app);
+        firebaseReady = true;
+      }
+    } catch (err) {
+      console.warn("Firebase no disponible en este entorno; usando modo local/invitado:", err);
+      firebaseReady = false;
+    }
+
     function switchWelcomeTab(tab) {
       const isReg = tab === 'register';
       document.getElementById('registerForm').classList.toggle('hidden', !isReg);
       document.getElementById('loginForm').classList.toggle('hidden', isReg);
+      document.getElementById('authFeedback').classList.add('hidden');
 
       document.getElementById('tabRegister').className = isReg
         ? 'flex-1 py-2.5 font-bold border-b-2 border-black text-black bg-white transition-all'
@@ -832,105 +825,80 @@
         : 'flex-1 py-2.5 font-bold text-neutral-500 border-b-2 border-transparent hover:text-black transition-all';
     }
 
-   // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+    function enterGuestMode(customNickname = null) {
+      guestEntered = true;
+      const apodo = (customNickname || document.getElementById('regApodo')?.value || 'Invitado')
+        .trim()
+        .replace(/^@/, '') || 'Invitado';
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-      apiKey: "AIzaSyDuDvhn8SxMecx9tV_jMMRgE5aUDumbXKg", // <-- Tu clave nueva
-      authDomain: "book-c164e.firebaseapp.com",
-      projectId: "book-c164e",
-      storageBucket: "book-c164e.firebasestorage.app",
-      messagingSenderId: "691805528609",
-      appId: "1:691805528609:web:29c2f7e09cc84301f9f960",
-      measurementId: "G-KSQVPGDP2D"
-    };
+      player.name = apodo;
+      document.getElementById('welcomeModal').classList.add('hidden');
+      initWorldIfNeeded();
+      addSystemChat(`Entraste como ${player.name}`);
+    }
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore(); // Base de datos para el chat
-
-    // Variable global para saber si ya cargamos el mundo
-    let isWorldInitialized = false;
-
-    // 1. REGISTRO CON FIREBASE
     document.getElementById('registerForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      
       const email = document.getElementById('regCorreo').value.trim();
       const password = document.getElementById('regPass').value;
       const apodo = document.getElementById('regApodo').value.trim().replace(/^@/, '') || 'NuevoAmigo';
       const nombre = document.getElementById('regNombre').value.trim();
       const apellido = document.getElementById('regApellido').value.trim();
 
+      if (!firebaseReady || !auth) {
+        player.fullName = `${nombre} ${apellido}`.trim();
+        enterGuestMode(apodo);
+        return;
+      }
+
       auth.createUserWithEmailAndPassword(email, password)
         .then((userCredential) => {
           const user = userCredential.user;
-          return user.updateProfile({ displayName: apodo });
+          return user.updateProfile({ displayName: apodo }).then(() => user);
         })
         .then(() => {
+          guestEntered = true;
           document.getElementById('welcomeModal').classList.add('hidden');
-          player.name = apodo; 
-          player.fullName = `${nombre} ${apellido}`;
+          player.name = apodo;
+          player.fullName = `${nombre} ${apellido}`.trim();
+          initWorldIfNeeded();
           addSystemChat(`¡Bienvenido ${player.name}! Tu cuenta ha sido creada.`);
-          console.log("Usuario registrado con éxito:", auth.currentUser);
-          initWorldIfNeeded(); // Arranca el mundo
         })
         .catch((error) => {
-          console.error("Error en registro:", error.code, error.message);
-          alert("Error al registrarse: " + error.message);
+          console.error("Error en registro:", error);
+          showAuthFeedback("No se pudo registrar (" + (error.code || "error") + "). Puedes entrar como invitado.", true);
         });
     });
 
-    // 2. INICIO DE SESIÓN CON FIREBASE
     document.getElementById('loginForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const email = document.getElementById('loginUser').value.trim();
       const password = document.getElementById('loginPass').value;
 
+      if (!firebaseReady || !auth) {
+        enterGuestMode(email.split('@')[0] || 'AmigoBook');
+        return;
+      }
+
       auth.signInWithEmailAndPassword(email, password)
         .then((userCredential) => {
           const user = userCredential.user;
+          guestEntered = true;
           document.getElementById('welcomeModal').classList.add('hidden');
-          player.name = user.displayName || 'AmigoBook';
+          player.name = user.displayName || email.split('@')[0] || 'AmigoBook';
+          initWorldIfNeeded();
           addSystemChat(`¡Qué bueno verte de nuevo, ${player.name}!`);
-          console.log("Usuario logueado:", user);
-          initWorldIfNeeded(); // Arranca el mundo
         })
         .catch((error) => {
-          console.error("Error en login:", error.code, error.message);
-          alert("Error al iniciar sesión: " + error.message);
+          console.error("Error en login:", error);
+          showAuthFeedback("No se pudo iniciar sesión (" + (error.code || "error") + "). Verifica tus datos o entra como invitado.", true);
         });
     });
 
-    // 3. MANTENER SESIÓN ACTIVA
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        console.log("Sesión activa para:", user.email);
-        // Si el usuario ya estaba logueado, ocultamos la pantalla de carga y el welcome
-        document.getElementById('loadingScreen').classList.add('hidden');
-        document.getElementById('welcomeModal').classList.add('hidden');
-        player.name = user.displayName || 'AmigoBook';
-        initWorldIfNeeded();
-      } else {
-        // Si no hay usuario, dejamos que la secuencia de carga normal muestre el registro
-        console.log("No hay usuario logueado.");
-      }
-    });
-
     function initWorldIfNeeded() {
-      if (isWorldInitialized) return; // Evita doble inicialización
+      if (isWorldInitialized) return;
       isWorldInitialized = true;
 
-      // Cargar avatar guardado
       try {
         const saved = localStorage.getItem('book_luizabeths_character_v1');
         if (saved) {
@@ -940,81 +908,91 @@ const analytics = getAnalytics(app);
         }
       } catch (e) {}
 
-      // Arrancar el juego
       resizeWorldCanvas();
       window.addEventListener('resize', resizeWorldCanvas);
-      enterRoom('pradera');
+      enterRoom(currentRoomId || 'pradera');
       requestAnimationFrame(updateLoop);
-      
-      // Iniciar Chat en Vivo
       setupLiveChat();
     }
 
-    // --- CHAT EN VIVO CON FIRESTORE ---
     function setupLiveChat() {
       const chatFeed = document.getElementById('chatFeed');
-      chatFeed.innerHTML = ''; // Limpiar chat estático
+      if (chatFeed) chatFeed.innerHTML = '';
+      addSystemChat(`Chat listo en ${rooms.find(r => r.id === currentRoomId)?.name || 'Pradera Verde'}`);
 
-      // 1. ESCUCHAR MENSAJES EN TIEMPO REAL
-      db.collection("chat_messages")
-        .orderBy("timestamp", "asc")
-        .limitToLast(50) // Trae los últimos 50 mensajes
-        .onSnapshot((snapshot) => {
-          chatFeed.innerHTML = ''; // Limpiamos para volver a dibujar los nuevos
-          
-          snapshot.forEach((doc) => {
-            const msg = doc.data();
-            const isMe = msg.uid === auth.currentUser.uid;
-            
-            // Reutilizamos tu función de addChatMessage
-            addChatMessage(msg.author, msg.text, isMe);
-          });
-          
-          // Hacer scroll al final
-          chatFeed.scrollTop = chatFeed.scrollHeight;
-        }, (error) => {
-          console.error("Error al leer chat:", error);
-        });
+      if (unsubscribeChat) {
+        try { unsubscribeChat(); } catch (e) {}
+        unsubscribeChat = null;
+      }
 
-      // 2. ENVIAR MENSAJES AL CHAT
-      document.getElementById('chatSendForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = document.getElementById('chatMessageInput');
-        const text = input.value.trim();
-        if (!text || !auth.currentUser) return;
+      const canUseFirestore = Boolean(firebaseReady && db && auth && auth.currentUser);
+      if (canUseFirestore) {
+        try {
+          unsubscribeChat = db.collection("chat_messages")
+            .orderBy("timestamp", "asc")
+            .limitToLast(40)
+            .onSnapshot((snapshot) => {
+              if (!chatFeed) return;
+              chatFeed.innerHTML = '';
+              addSystemChat(`Entraste a ${rooms.find(r => r.id === currentRoomId)?.name || 'Pradera Verde'}`);
+              snapshot.forEach((doc) => {
+                const msg = doc.data() || {};
+                const isMe = Boolean(auth.currentUser && msg.uid === auth.currentUser.uid);
+                addChatMessage(msg.author || 'Usuario', msg.text || '', isMe);
+              });
+            }, (err) => {
+              console.warn("Chat Firestore en modo local por permisos/red:", err);
+            });
+        } catch (err) {
+          console.warn("Error iniciando listener de chat:", err);
+        }
+      }
+    }
 
-        // Guardar en Firestore
+    document.getElementById('chatSendForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatMessageInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      player.bubble = text;
+      player.bubbleTimer = 260;
+
+      if (firebaseReady && db && auth && auth.currentUser) {
         db.collection("chat_messages").add({
           uid: auth.currentUser.uid,
           author: player.name,
-          text: text,
-          timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        }).catch((error) => {
-          console.error("Error al enviar mensaje:", error);
+          text,
+          timestamp: window.firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(() => {
+          addChatMessage(player.name, text, true);
         });
+      } else {
+        addChatMessage(player.name, text, true);
+      }
 
-        // Mostrar burbuja sobre tu personaje localmente
-        player.bubble = text;
-        player.bubbleTimer = 260;
-        input.value = '';
-      });
+      input.value = '';
+    });
 
-      // 3. EMOJIS RÁPIDOS AL CHAT
-      window.sendQuickEmoji = function(emoji) {
-        if (!auth.currentUser) return;
+    window.sendQuickEmoji = function(emoji) {
+      player.bubble = emoji;
+      player.bubbleTimer = 190;
+      if (firebaseReady && db && auth && auth.currentUser) {
         db.collection("chat_messages").add({
           uid: auth.currentUser.uid,
           author: player.name,
           text: emoji,
-          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+          timestamp: window.firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(() => {
+          addChatMessage(player.name, emoji, true);
         });
-        player.bubble = emoji;
-        player.bubbleTimer = 190;
-      };
-    }
+      } else {
+        addChatMessage(player.name, emoji, true);
+      }
+    };
 
     /* -------------------------------------------------------------------------
-       4. ESCENARIOS DE IMAGEN CON ZOOM PROPORCIONAL + PROXIMIDAD DE CHAT
+       4. ESCENARIOS DE IMAGEN CON ZOOM + PROXIMIDAD DE CHAT
     ------------------------------------------------------------------------- */
     const COLOR_OPTIONS = [
       { id: 'white', label: 'Blanco Puro', fill: '#ffffff', stroke: '#000000' },
@@ -1025,23 +1003,53 @@ const analytics = getAnalytics(app);
       { id: 'lavender', label: 'Lavanda', fill: '#ddd6fe', stroke: '#000000' }
     ];
 
-    // ✅ Las salas ahora vienen desde salas.js
-    let rooms = window.BOOK_SALAS ? window.BOOK_SALAS.getAll() : [];
+    const FALLBACK_ROOMS = [
+      {
+        id: 'pradera',
+        name: 'Pradera Verde',
+        tag: 'Pública',
+        desc: 'Espacio abierto con pradera, lago y cielo despejado.',
+        bgImageUrl: 'Spayn - Reebot 2027 Fondo 4.jpg',
+        walkBounds: { minX: 160, maxX: 1240, minY: 430, maxY: 750 },
+        spawn: { x: 700, y: 580 }
+      },
+      {
+        id: 'terraza',
+        name: 'Terraza Studio',
+        tag: 'Chill',
+        desc: 'Zona tranquila para charlar, pasear y relajarse.',
+        bgImageUrl: 'Spayn - Reebot 2027 Fondo 4.jpg',
+        walkBounds: { minX: 160, maxX: 1240, minY: 440, maxY: 740 },
+        spawn: { x: 640, y: 560 }
+      }
+    ];
 
-    // Función que usa el caché de salas.js
+    let rooms = (window.BOOK_SALAS && typeof window.BOOK_SALAS.getAll === 'function' && window.BOOK_SALAS.getAll().length)
+      ? window.BOOK_SALAS.getAll()
+      : FALLBACK_ROOMS;
+
+    const imageCache = {};
     function getRoomImage(room) {
-      return window.BOOK_SALAS ? window.BOOK_SALAS.getBackgroundImage(room) : null;
+      if (window.BOOK_SALAS && typeof window.BOOK_SALAS.getBackgroundImage === 'function') {
+        const externalImg = window.BOOK_SALAS.getBackgroundImage(room);
+        if (externalImg) return externalImg;
+      }
+      const src = room && room.bgImageUrl ? room.bgImageUrl : '';
+      if (!src) return null;
+      if (!imageCache[src]) {
+        const img = new Image();
+        img.src = src;
+        imageCache[src] = img;
+      }
+      return imageCache[src];
     }
 
     let currentRoomId = 'pradera';
-
-    // Escenario base escalado con factor amplio para que imágenes de 736x527 se vean grandes
     const WORLD_W = 1400;
     const WORLD_H = 820;
-    const SCENE_FILL_BOOST = 1.35; // Hace el escenario bastante grande sin importar que la img sea 736x527
-    const HEAR_DISTANCE = 210; // Distancia máxima para leer lo que escribe otra persona
+    const SCENE_FILL_BOOST = 1.35;
+    const HEAR_DISTANCE = 210;
 
-    // Cámara con zoom suave
     const camera = {
       zoom: 1,
       targetZoom: 1,
@@ -1057,18 +1065,17 @@ const analytics = getAnalytics(app);
       camera.targetZoom = 1;
     }
 
-    // El jugador llega siendo una "personita en blanco"
     const player = {
       id: 'me',
       name: 'Invitado',
       color: COLOR_OPTIONS[0],
       accessory: 'none',
-      avatarType: 'person', // Preparado para personalizacion.js ('person' | 'blueberry')
+      avatarType: 'person',
       faceStyle: 0,
-      x: 760,
-      y: 590,
-      targetX: 760,
-      targetY: 590,
+      x: 700,
+      y: 580,
+      targetX: 700,
+      targetY: 580,
       speed: 4.2,
       bubble: '',
       bubbleTimer: 0,
@@ -1089,7 +1096,6 @@ const analytics = getAnalytics(app);
     const keys = {};
 
     function isPointerOnPlayerHead(worldX, worldY) {
-      // Área de la cabecita en coordenadas del mundo (centrada en x, y - 17*CHAR_SCALE)
       const headCenterX = player.x;
       const headCenterY = player.y - 17 * CHAR_SCALE;
       const hitRadius = 22 * CHAR_SCALE;
@@ -1106,15 +1112,14 @@ const analytics = getAnalytics(app);
     }
 
     /* -------------------------------------------------------------------------
-       5. RENDERIZADO EN CANVAS CON CÁMARA Y PROXIMIDAD
+       5. RENDERIZADO EN CANVAS
     ------------------------------------------------------------------------- */
     const canvas = document.getElementById('worldCanvas');
     const ctx = canvas.getContext('2d');
 
     function isNearPlayer(otherPerson) {
       if (otherPerson.isPlayer) return true;
-      const dist = Math.hypot(otherPerson.x - player.x, otherPerson.y - player.y);
-      return dist <= HEAR_DISTANCE;
+      return Math.hypot(otherPerson.x - player.x, otherPerson.y - player.y) <= HEAR_DISTANCE;
     }
 
     function drawLittlePerson(context, person, x, y, scale = 1, showLabels = true, canHear = true) {
@@ -1122,13 +1127,11 @@ const analytics = getAnalytics(app);
       context.translate(x, y);
       context.scale(scale, scale);
 
-      // Sombra suave en el piso
       context.fillStyle = 'rgba(0, 0, 0, 0.18)';
       context.beginPath();
       context.ellipse(0, 22, 15, 5.5, 0, 0, Math.PI * 2);
       context.fill();
 
-      // Piernas minimalistas
       context.strokeStyle = '#000000';
       context.lineWidth = 2.4;
       context.lineCap = 'round';
@@ -1139,7 +1142,6 @@ const analytics = getAnalytics(app);
       context.lineTo(5, 20);
       context.stroke();
 
-      // Cuerpo sencillo (personita en blanco por defecto)
       context.fillStyle = person.color ? person.color.fill : '#ffffff';
       context.strokeStyle = '#000000';
       context.lineWidth = 2.2;
@@ -1148,21 +1150,18 @@ const analytics = getAnalytics(app);
       context.fill();
       context.stroke();
 
-      // Cabeza redonda adorable
       context.fillStyle = '#ffffff';
       context.beginPath();
       context.arc(0, -17, 13, 0, Math.PI * 2);
       context.fill();
       context.stroke();
 
-      // Ojitos expresivos
       context.fillStyle = '#000000';
       context.beginPath();
       context.arc(-4.2, -17, 2, 0, Math.PI * 2);
       context.arc(4.2, -17, 2, 0, Math.PI * 2);
       context.fill();
 
-      // Accesorios opcionales
       if (person.accessory === 'cap') {
         context.fillStyle = '#2563eb';
         context.beginPath();
@@ -1198,7 +1197,6 @@ const analytics = getAnalytics(app);
       }
 
       if (showLabels) {
-        // Nombre limpio debajo
         context.font = '600 11px "Space Grotesk", monospace';
         const tw = context.measureText(person.name).width;
         const pw = tw + 12;
@@ -1216,7 +1214,6 @@ const analytics = getAnalytics(app);
         context.textBaseline = 'middle';
         context.fillText(person.name, 0, 34);
 
-        // Burbuja de diálogo encima: si está lejos solo muestra "..."
         if (person.bubble && person.bubbleTimer > 0) {
           const visibleText = canHear ? person.bubble : '...';
           drawBubble(context, visibleText, 0, -40, !canHear);
@@ -1268,7 +1265,6 @@ const analytics = getAnalytics(app);
       let offsetX = canvas.width / 2 - player.x * scale;
       let offsetY = canvas.height / 2 - player.y * scale;
 
-      // Bloquear bordes de la cámara para que nunca queden espacios ni franjas en blanco
       if (scaledW <= canvas.width) {
         offsetX = (canvas.width - scaledW) / 2;
       } else {
@@ -1297,7 +1293,6 @@ const analytics = getAnalytics(app);
       const bounds = room.walkBounds || { minX: 45, maxX: WORLD_W - 45, minY: 420, maxY: WORLD_H - 55 };
       const { minX, maxX, minY, maxY } = bounds;
 
-      // Suavizado del zoom
       camera.zoom += (camera.targetZoom - camera.zoom) * 0.14;
       const zoomBadge = document.getElementById('zoomBadge');
       if (zoomBadge) zoomBadge.textContent = Math.round(camera.zoom * 100) + '%';
@@ -1340,7 +1335,6 @@ const analytics = getAnalytics(app);
         if (bot.bubbleTimer > 0) bot.bubbleTimer--;
       });
 
-      // Dibujar mundo escalado por la cámara (fondo + personas crecen/se achican juntos)
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const { scale, offsetX, offsetY } = getCameraTransform();
 
@@ -1348,11 +1342,9 @@ const analytics = getAnalytics(app);
       ctx.translate(offsetX, offsetY);
       ctx.scale(scale, scale);
 
-      // Relleno base de respaldo para evitar cualquier borde blanco durante la carga
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(-200, -200, WORLD_W + 400, WORLD_H + 400);
 
-      // Imagen de fondo de la sala dibujada grande en todo el espacio del mundo
       const bgImg = getRoomImage(room);
       if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
         ctx.drawImage(bgImg, 0, 0, WORLD_W, WORLD_H);
@@ -1361,7 +1353,6 @@ const analytics = getAnalytics(app);
         ctx.fillRect(0, 0, WORLD_W, WORLD_H);
       }
 
-      // Marcador de destino al tocar el suelo
       if (Math.hypot(player.targetX - player.x, player.targetY - player.y) > 5) {
         ctx.save();
         ctx.strokeStyle = '#2563eb';
@@ -1372,7 +1363,6 @@ const analytics = getAnalytics(app);
         ctx.restore();
       }
 
-      // Personajes un poco más pequeños (0.82) para sentir el espacio más amplio
       const allChars = [player, ...activeBots].sort((a, b) => a.y - b.y);
       allChars.forEach(c => {
         const canHear = isNearPlayer(c);
@@ -1397,7 +1387,6 @@ const analytics = getAnalytics(app);
             avatarState: avatarData
           });
 
-          // Etiqueta de nombre y burbuja del jugador
           ctx.save();
           ctx.translate(c.x, c.y);
           ctx.scale(CHAR_SCALE, CHAR_SCALE);
@@ -1432,8 +1421,9 @@ const analytics = getAnalytics(app);
 
     function resizeWorldCanvas() {
       const parent = canvas.parentElement;
-      canvas.width = parent.clientWidth;
-      canvas.height = parent.clientHeight;
+      if (!parent) return;
+      canvas.width = Math.max(300, parent.clientWidth);
+      canvas.height = Math.max(200, parent.clientHeight);
     }
 
     /* -------------------------------------------------------------------------
@@ -1441,17 +1431,9 @@ const analytics = getAnalytics(app);
     ------------------------------------------------------------------------- */
     function enterRoom(roomId) {
       if (!Array.isArray(rooms) || rooms.length === 0) {
-        rooms = window.BOOK_SALAS && typeof window.BOOK_SALAS.getAll === 'function'
+        rooms = (window.BOOK_SALAS && typeof window.BOOK_SALAS.getAll === 'function' && window.BOOK_SALAS.getAll().length)
           ? window.BOOK_SALAS.getAll()
-          : [{
-              id: 'pradera',
-              name: 'Pradera Verde',
-              tag: 'Pública',
-              desc: 'Césped abierto junto al lago y montañas bajo cielo azul.',
-              bgImageUrl: 'Spayn - Reebot 2027 Fondo 4.jpg',
-              walkBounds: { minX: 250, maxX: 1345, minY: 420, maxY: 775 },
-              spawn: { x: 760, y: 590 }
-            }];
+          : FALLBACK_ROOMS;
       }
 
       const room = rooms.find(r => r.id === roomId) || rooms[0];
@@ -1494,6 +1476,7 @@ const analytics = getAnalytics(app);
 
     function addSystemChat(msg) {
       const feed = document.getElementById('chatFeed');
+      if (!feed) return;
       const div = document.createElement('div');
       div.className = 'text-[10px] font-mono text-center theme-muted py-1';
       div.textContent = `— ${msg} —`;
@@ -1503,6 +1486,7 @@ const analytics = getAnalytics(app);
 
     function addChatMessage(author, text, isMe = false) {
       const feed = document.getElementById('chatFeed');
+      if (!feed) return;
       const row = document.createElement('div');
       row.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
 
@@ -1510,14 +1494,13 @@ const analytics = getAnalytics(app);
       nameSpan.className = 'font-mono text-[10px] theme-muted mb-0.5 px-1';
       nameSpan.textContent = author;
 
-      // Color claro transparente distinto según quién envía el mensaje
       const pastelTints = [
-        'rgba(219, 234, 254, 0.68)', // azul claro transparente
-        'rgba(220, 252, 231, 0.68)', // verde claro transparente
-        'rgba(243, 232, 255, 0.68)', // lila claro transparente
-        'rgba(254, 249, 195, 0.68)', // amarillo claro transparente
-        'rgba(255, 228, 230, 0.68)', // rosa claro transparente
-        'rgba(224, 242, 254, 0.68)'  // celeste claro transparente
+        'rgba(219, 234, 254, 0.68)',
+        'rgba(220, 252, 231, 0.68)',
+        'rgba(243, 232, 255, 0.68)',
+        'rgba(254, 249, 195, 0.68)',
+        'rgba(255, 228, 230, 0.68)',
+        'rgba(224, 242, 254, 0.68)'
       ];
       const seedStr = String(author || 'anon');
       let hash = 0;
@@ -1548,12 +1531,13 @@ const analytics = getAnalytics(app);
       btn.innerHTML = isChatMinimized
         ? '<i data-lucide="plus" class="w-4 h-4"></i>'
         : '<i data-lucide="minus" class="w-4 h-4"></i>';
-      lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
     }
 
-    // Bots conversando: si están lejos se muestra "..." y si te acercas ves el mensaje
     setInterval(() => {
-      if (activeBots.length === 0) return;
+      if (activeBots.length === 0 || !isWorldInitialized) return;
       const bot = activeBots[Math.floor(Math.random() * activeBots.length)];
       const msg = bot.phrases[Math.floor(Math.random() * bot.phrases.length)];
       bot.bubble = msg;
@@ -1563,7 +1547,7 @@ const analytics = getAnalytics(app);
     }, 6000);
 
     /* -------------------------------------------------------------------------
-       7. HOOKS DE PERSONALIZACIÓN (PARA CONECTAR personalizacion.js) Y SALAS
+       7. PERSONALIZACIÓN Y SALAS
     ------------------------------------------------------------------------- */
     function openCustomizeModal() {
       if (window.BookPersonalizacion && typeof window.BookPersonalizacion.open === 'function') {
@@ -1629,7 +1613,7 @@ const analytics = getAnalytics(app);
       const name = input.value.trim();
       if (!name) return;
 
-      const baseTemplate = rooms[rooms.length % 2];
+      const baseTemplate = rooms[rooms.length % rooms.length] || FALLBACK_ROOMS[0];
       const newRoom = {
         id: 'priv-' + Date.now(),
         name,
@@ -1640,8 +1624,7 @@ const analytics = getAnalytics(app);
         spawn: baseTemplate.spawn
       };
 
-      // Guardar en salas.js y refrescar el array local
-      if (window.BOOK_SALAS) {
+      if (window.BOOK_SALAS && typeof window.BOOK_SALAS.add === 'function') {
         window.BOOK_SALAS.add(newRoom);
         rooms = window.BOOK_SALAS.getAll();
       } else {
@@ -1654,7 +1637,7 @@ const analytics = getAnalytics(app);
     });
 
     /* -------------------------------------------------------------------------
-       8. CONTROLES DE MOVIMIENTO, ZOOM CON RUEDA E INICIALIZACIÓN
+       8. CONTROLES Y ARRANQUE SEGURO
     ------------------------------------------------------------------------- */
     canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
@@ -1665,7 +1648,6 @@ const analytics = getAnalytics(app);
       const room = rooms.find(r => r.id === currentRoomId) || rooms[0];
       const bounds = room.walkBounds || { minX: 45, maxX: WORLD_W - 45, minY: 420, maxY: WORLD_H - 55 };
 
-      // Si agarra la cabecita del jugador, arrastra directamente al personaje
       if (isPointerOnPlayerHead(worldPos.x, worldPos.y)) {
         isDraggingPlayerHead = true;
         canvas.setPointerCapture(e.pointerId);
@@ -1709,8 +1691,7 @@ const analytics = getAnalytics(app);
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.12 : -0.12;
-      adjustZoom(delta);
+      adjustZoom(e.deltaY < 0 ? 0.12 : -0.12);
     }, { passive: false });
 
     window.addEventListener('keydown', (e) => {
@@ -1721,7 +1702,6 @@ const analytics = getAnalytics(app);
       keys[e.key] = false;
     });
 
-    // Exponer estado globalmente para que personalizacion.js pueda leer y actualizar al personaje
     window.BOOK_WORLD = {
       player,
       COLOR_OPTIONS,
@@ -1729,36 +1709,32 @@ const analytics = getAnalytics(app);
       closeCustomizeModal
     };
 
-    window.addEventListener('DOMContentLoaded', () => {
-      // Ya no arrancamos el juego aquí directamente, esperamos a que Firebase diga si hay sesión.
-      startLoadingSequence(); 
-      
-      // Si Firebase tarda en responder o falla, arrancamos de respaldo a los 20 segundos
-      setTimeout(() => {
-        if (!isWorldInitialized) {
-          console.warn("Timeout de Firebase: arrancando mundo en modo invitado.");
-          document.getElementById('loadingScreen').classList.add('hidden');
-          document.getElementById('welcomeModal').classList.remove('hidden');
+    if (firebaseReady && auth) {
+      auth.onAuthStateChanged((user) => {
+        if (user) {
+          player.name = user.displayName || user.email?.split('@')[0] || 'AmigoBook';
+          guestEntered = true;
+          document.getElementById('welcomeModal').classList.add('hidden');
+          initWorldIfNeeded();
+          if (loadingFinished) {
+            finishLoadingScreen(false);
+          }
         }
-      }, 21000);
-    });
+      });
+    }
 
-    // Escuchar cambios en el estado de autenticación
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        // El usuario ya está logueado (sesión persistente)
-        console.log("Sesión activa para:", user.email);
-        // Podrías actualizar player.name aquí también si quieres
-        player.name = user.displayName || 'AmigoBook';
-      } else {
-        console.log("No hay usuario logueado.");
+    // Arrancar de inmediato al cargar el DOM y con red de seguridad máxima de 4.5s
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', startLoadingSequence);
+    } else {
+      startLoadingSequence();
+    }
+
+    setTimeout(() => {
+      if (!loadingFinished) {
+        finishLoadingScreen(true);
       }
-    });
+    }, 4500);
   </script>
-  
-  <!-- Archivo externo con las salas y su caché de imágenes -->
-  <script src="salas.js"></script>
-  <!-- Archivo externo listo para el estudio de personalización -->
-  <script src="personalizacion.js"></script>
 </body>
 </html>
