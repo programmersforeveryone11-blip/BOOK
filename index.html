@@ -517,7 +517,7 @@
         <span class="theme-muted hidden lg:inline">SALA:</span>
         <span id="topRoomName" class="font-bold">Pradera Verde</span>
         <span class="opacity-30">|</span>
-        <span id="topOnlineCount" class="font-semibold">4 online</span>
+        <span id="topOnlineCount" class="font-semibold">1 online</span>
       </div>
 
       <button id="btnOpenPersonalizar" onclick="openCustomizeModal()" class="inline-flex items-center gap-1.5 theme-accent-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition-all shadow-sm hover:opacity-90 active:scale-95">
@@ -565,7 +565,7 @@
       <div class="px-3.5 py-2.5 bg-neutral-950 text-white flex items-center justify-between border-b border-black">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-          <span class="font-mono text-xs font-bold tracking-wider uppercase">Chat Cercano</span>
+          <span class="font-mono text-xs font-bold tracking-wider uppercase">Chat Global</span>
         </div>
         <button type="button" onclick="toggleChatMinimize()" id="btnMinimizeChat" class="text-neutral-400 hover:text-white p-0.5 transition-colors" title="Minimizar / Expandir">
           <i data-lucide="minus" class="w-4 h-4"></i>
@@ -621,7 +621,7 @@
   <!-- =========================================================================
        6. MODAL: SELECCIONAR UNA SALA NUEVA
   ========================================================================== -->
-  <div id="roomsModal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div id="roomsModal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="theme-surface-solid aero-gloss w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
       <div class="p-4 bg-neutral-950 text-white flex items-center justify-between flex-shrink-0">
         <div>
@@ -652,7 +652,7 @@
   <script src="personalizacion.js"></script>
 
   <!-- =========================================================================
-       LÓGICA JAVASCRIPT (SIN MÓDULOS ROTOS NI BLOQUEOS DE CARGA)
+       LÓGICA JAVASCRIPT CON SINCRONIZACIÓN EN TIEMPO REAL (FIRESTORE)
   ========================================================================== -->
   <script>
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -689,7 +689,7 @@
     })();
 
     /* -------------------------------------------------------------------------
-       2. PANTALLA DE CARGA CON SALIDA GARANTIZADA (3.5s + BOTÓN INMEDIATO)
+       2. PANTALLA DE CARGA CON SALIDA GARANTIZADA (3.2s + BOTÓN INMEDIATO)
     ------------------------------------------------------------------------- */
     const LOADING_PHRASES = [
       "Espera un poco...",
@@ -742,7 +742,7 @@
       const barEl = document.getElementById('loadingBar');
       const timerLabel = document.getElementById('loadingTimerLabel');
 
-      const TOTAL_DURATION_MS = 3200; // Ágil para no quedarse pegado
+      const TOTAL_DURATION_MS = 3200;
       const startTime = performance.now();
       let phraseIdx = 0;
 
@@ -777,7 +777,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       3. FIREBASE AUTH + FIRESTORE (CON RESPALDO SEGURO EN MODO INVITADO)
+       3. FIREBASE AUTH + FIRESTORE EN TIEMPO REAL
     ------------------------------------------------------------------------- */
     const firebaseConfig = {
       apiKey: "AIzaSyDuDvhn8SxMecx9tV_jMMRgE5aUDumbXkg",
@@ -795,6 +795,9 @@
     let isWorldInitialized = false;
     let guestEntered = false;
     let unsubscribeChat = null;
+    let unsubscribePlayers = null;
+    let presenceIntervalId = null;
+    let chatListenersAttached = false;
 
     try {
       if (window.firebase && typeof window.firebase.initializeApp === 'function') {
@@ -895,10 +898,86 @@
         });
     });
 
+    /* -------------------------------------------------------------------------
+       PASO 2.1: initWorldIfNeeded CONECTADO A FIRESTORE EN TIEMPO REAL
+    ------------------------------------------------------------------------- */
+    function connectRealtimePlayersIfAuthenticated() {
+      if (!firebaseReady || !db || !auth || !auth.currentUser) return;
+      const user = auth.currentUser;
+      player.uid = user.uid;
+
+      if (!presenceIntervalId) {
+        presenceIntervalId = setInterval(() => {
+          if (!player.isPlayer || !auth.currentUser) return;
+          const activeAvatar =
+            player.customChar ||
+            (window.BookPersonalizacion && typeof window.BookPersonalizacion.getCharacterState === 'function'
+              ? window.BookPersonalizacion.getCharacterState()
+              : null);
+
+          db.collection('players').doc(auth.currentUser.uid).set({
+            name: player.name,
+            x: player.x,
+            y: player.y,
+            roomId: currentRoomId,
+            avatarState: activeAvatar || null,
+            bubble: player.bubbleTimer > 0 ? player.bubble : '',
+            lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch((err) => {
+            console.warn("Error actualizando posición en Firestore:", err);
+          });
+        }, 100);
+      }
+
+      if (!unsubscribePlayers) {
+        unsubscribePlayers = db.collection('players').onSnapshot((snapshot) => {
+          const now = Date.now();
+          const otherPlayers = [];
+
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            if (!auth.currentUser || doc.id === auth.currentUser.uid) return;
+            if (!data || !data.lastSeen || typeof data.lastSeen.toMillis !== 'function') return;
+
+            const lastSeenMs = data.lastSeen.toMillis();
+            if (now - lastSeenMs > 10000) return;
+
+            if (data.roomId === currentRoomId) {
+              otherPlayers.push({
+                id: doc.id,
+                name: data.name || 'Jugador',
+                x: typeof data.x === 'number' ? data.x : 700,
+                y: typeof data.y === 'number' ? data.y : 580,
+                targetX: typeof data.x === 'number' ? data.x : 700,
+                targetY: typeof data.y === 'number' ? data.y : 580,
+                customChar: data.avatarState || null,
+                bubble: data.bubble || '',
+                bubbleTimer: data.bubble ? 120 : 0,
+                isPlayer: false
+              });
+            }
+          });
+
+          activeBots = otherPlayers;
+          const onlineEl = document.getElementById('topOnlineCount');
+          if (onlineEl) {
+            onlineEl.textContent = `${1 + activeBots.length} online`;
+          }
+        }, (err) => {
+          console.warn("Error escuchando jugadores en tiempo real:", err);
+        });
+      }
+    }
+
     function initWorldIfNeeded() {
-      if (isWorldInitialized) return;
+      if (isWorldInitialized) {
+        connectRealtimePlayersIfAuthenticated();
+        setupLiveChat();
+        return;
+      }
       isWorldInitialized = true;
 
+      // Cargar avatar guardado
       try {
         const saved = localStorage.getItem('book_luizabeths_character_v1');
         if (saved) {
@@ -908,88 +987,99 @@
         }
       } catch (e) {}
 
+      // Arrancar el juego
       resizeWorldCanvas();
       window.addEventListener('resize', resizeWorldCanvas);
-      enterRoom(currentRoomId || 'pradera');
+      enterRoom('pradera');
       requestAnimationFrame(updateLoop);
+
+      // 🔥 CONECTAR A LOS JUGADORES EN TIEMPO REAL
+      connectRealtimePlayersIfAuthenticated();
+
       setupLiveChat();
     }
 
+    /* -------------------------------------------------------------------------
+       PASO 2.2: setupLiveChat (CHAT GLOBAL EN TIEMPO REAL)
+    ------------------------------------------------------------------------- */
     function setupLiveChat() {
       const chatFeed = document.getElementById('chatFeed');
-      if (chatFeed) chatFeed.innerHTML = '';
-      addSystemChat(`Chat listo en ${rooms.find(r => r.id === currentRoomId)?.name || 'Pradera Verde'}`);
+      if (!chatFeed) return;
+      chatFeed.innerHTML = '';
 
       if (unsubscribeChat) {
         try { unsubscribeChat(); } catch (e) {}
         unsubscribeChat = null;
       }
 
-      const canUseFirestore = Boolean(firebaseReady && db && auth && auth.currentUser);
-      if (canUseFirestore) {
-        try {
-          unsubscribeChat = db.collection("chat_messages")
-            .orderBy("timestamp", "asc")
-            .limitToLast(40)
-            .onSnapshot((snapshot) => {
-              if (!chatFeed) return;
-              chatFeed.innerHTML = '';
-              addSystemChat(`Entraste a ${rooms.find(r => r.id === currentRoomId)?.name || 'Pradera Verde'}`);
-              snapshot.forEach((doc) => {
-                const msg = doc.data() || {};
-                const isMe = Boolean(auth.currentUser && msg.uid === auth.currentUser.uid);
-                addChatMessage(msg.author || 'Usuario', msg.text || '', isMe);
-              });
-            }, (err) => {
-              console.warn("Chat Firestore en modo local por permisos/red:", err);
+      if (!firebaseReady || !db || !auth || !auth.currentUser) {
+        addSystemChat(`Chat listo en ${rooms.find(r => r.id === currentRoomId)?.name || 'Pradera Verde'}`);
+      } else {
+        unsubscribeChat = db.collection("chat_messages")
+          .orderBy("timestamp", "asc")
+          .limitToLast(50)
+          .onSnapshot((snapshot) => {
+            chatFeed.innerHTML = '';
+            snapshot.forEach((doc) => {
+              const msg = doc.data();
+              const isMe = Boolean(auth.currentUser && msg.uid === auth.currentUser.uid);
+              addChatMessage(msg.author || 'Usuario', msg.text || '', isMe);
             });
-        } catch (err) {
-          console.warn("Error iniciando listener de chat:", err);
-        }
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+          }, (error) => {
+            console.error("Error al leer chat:", error);
+          });
+      }
+
+      if (!chatListenersAttached) {
+        chatListenersAttached = true;
+
+        document.getElementById('chatSendForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('chatMessageInput');
+          const text = input.value.trim();
+          if (!text) return;
+
+          player.bubble = text;
+          player.bubbleTimer = 260;
+
+          if (firebaseReady && db && auth && auth.currentUser) {
+            db.collection("chat_messages").add({
+              uid: auth.currentUser.uid,
+              author: player.name,
+              text: text,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch((err) => {
+              console.warn("Error enviando mensaje a Firestore:", err);
+              addChatMessage(player.name, text, true);
+            });
+          } else {
+            addChatMessage(player.name, text, true);
+          }
+
+          input.value = '';
+        });
+
+        window.sendQuickEmoji = function(emoji) {
+          player.bubble = emoji;
+          player.bubbleTimer = 190;
+
+          if (firebaseReady && db && auth && auth.currentUser) {
+            db.collection("chat_messages").add({
+              uid: auth.currentUser.uid,
+              author: player.name,
+              text: emoji,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch((err) => {
+              console.warn("Error enviando emoji a Firestore:", err);
+              addChatMessage(player.name, emoji, true);
+            });
+          } else {
+            addChatMessage(player.name, emoji, true);
+          }
+        };
       }
     }
-
-    document.getElementById('chatSendForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('chatMessageInput');
-      const text = input.value.trim();
-      if (!text) return;
-
-      player.bubble = text;
-      player.bubbleTimer = 260;
-
-      if (firebaseReady && db && auth && auth.currentUser) {
-        db.collection("chat_messages").add({
-          uid: auth.currentUser.uid,
-          author: player.name,
-          text,
-          timestamp: window.firebase.firestore.FieldValue.serverTimestamp()
-        }).catch(() => {
-          addChatMessage(player.name, text, true);
-        });
-      } else {
-        addChatMessage(player.name, text, true);
-      }
-
-      input.value = '';
-    });
-
-    window.sendQuickEmoji = function(emoji) {
-      player.bubble = emoji;
-      player.bubbleTimer = 190;
-      if (firebaseReady && db && auth && auth.currentUser) {
-        db.collection("chat_messages").add({
-          uid: auth.currentUser.uid,
-          author: player.name,
-          text: emoji,
-          timestamp: window.firebase.firestore.FieldValue.serverTimestamp()
-        }).catch(() => {
-          addChatMessage(player.name, emoji, true);
-        });
-      } else {
-        addChatMessage(player.name, emoji, true);
-      }
-    };
 
     /* -------------------------------------------------------------------------
        4. ESCENARIOS DE IMAGEN CON ZOOM + PROXIMIDAD DE CHAT
@@ -1067,6 +1157,7 @@
 
     const player = {
       id: 'me',
+      uid: null,
       name: 'Invitado',
       color: COLOR_OPTIONS[0],
       accessory: 'none',
@@ -1079,18 +1170,11 @@
       speed: 4.2,
       bubble: '',
       bubbleTimer: 0,
-      isPlayer: true
+      isPlayer: true,
+      customChar: null
     };
     let isDraggingPlayerHead = false;
     const CHAR_SCALE = 0.82;
-
-    const roomBots = [
-      { id: 'b1', name: 'sofia_art', room: 'pradera', color: COLOR_OPTIONS[0], accessory: 'none', phrases: ['¡Hola! Acabo de llegar también 🤍', '¿De dónde son?', 'Qué cool se ve todo con zoom'] },
-      { id: 'b2', name: 'mateo_26', room: 'pradera', color: COLOR_OPTIONS[1], accessory: 'cap', phrases: ['¡Qué buena vibra en la pradera! 🫐', 'Acércate para escuchar mejor', 'Hola a todos 👋'] },
-      { id: 'b3', name: 'luiza_studio', room: 'pradera', color: COLOR_OPTIONS[2], accessory: 'glasses', phrases: ['Bienvenidos a BOOK ✨', 'Hablar y divertirse al mismo tiempo'] },
-      { id: 'b4', name: 'lector_noche', room: 'terraza', color: COLOR_OPTIONS[0], accessory: 'berry', phrases: ['Una tarde tranquila en la terraza ☕', '¿Qué tal la vista?'] },
-      { id: 'b5', name: 'estrella_vip', room: 'terraza', color: COLOR_OPTIONS[5], accessory: 'halo', phrases: ['Qué brisa tan agradable ✨'] }
-    ];
 
     let activeBots = [];
     const keys = {};
@@ -1112,7 +1196,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       5. RENDERIZADO EN CANVAS
+       5. RENDERIZADO EN CANVAS (AVATARES PERSONALIZADOS Y BURBUJAS)
     ------------------------------------------------------------------------- */
     const canvas = document.getElementById('worldCanvas');
     const ctx = canvas.getContext('2d');
@@ -1322,15 +1406,14 @@
       if (player.bubbleTimer > 0) player.bubbleTimer--;
 
       activeBots.forEach(bot => {
-        const bdx = bot.targetX - bot.x;
-        const bdy = bot.targetY - bot.y;
-        const bdist = Math.hypot(bdx, bdy);
-        if (bdist > 2) {
-          bot.x += (bdx / bdist) * 1.4;
-          bot.y += (bdy / bdist) * 1.4;
-        } else if (Math.random() < 0.008) {
-          bot.targetX = Math.max(minX + 30, Math.min(maxX - 30, minX + Math.random() * (maxX - minX)));
-          bot.targetY = Math.max(minY + 15, Math.min(maxY - 15, minY + Math.random() * (maxY - minY)));
+        if (typeof bot.targetX === 'number' && typeof bot.targetY === 'number') {
+          const bdx = bot.targetX - bot.x;
+          const bdy = bot.targetY - bot.y;
+          const bdist = Math.hypot(bdx, bdy);
+          if (bdist > 2) {
+            bot.x += (bdx / bdist) * 2.2;
+            bot.y += (bdy / bdist) * 2.2;
+          }
         }
         if (bot.bubbleTimer > 0) bot.bubbleTimer--;
       });
@@ -1363,20 +1446,28 @@
         ctx.restore();
       }
 
+      const customApi = window.BookPersonalizacion;
+      const t = performance.now() / 1000;
       const allChars = [player, ...activeBots].sort((a, b) => a.y - b.y);
+
       allChars.forEach(c => {
         const canHear = isNearPlayer(c);
-        const customApi = window.BookPersonalizacion;
-        const avatarData = c.customChar || (c.isPlayer && customApi && typeof customApi.getCharacterState === 'function' ? customApi.getCharacterState() : null);
+        const avatarData =
+          c.customChar ||
+          (c.isPlayer && customApi && typeof customApi.getCharacterState === 'function'
+            ? customApi.getCharacterState()
+            : null);
 
-        if (c.isPlayer && customApi && typeof customApi.drawWorldAvatar === 'function' && avatarData) {
-          const t = performance.now() / 1000;
-          const moving =
-            Math.hypot(c.targetX - c.x, c.targetY - c.y) > 2 ||
-            keys['ArrowUp'] || keys['w'] || keys['W'] ||
-            keys['ArrowDown'] || keys['s'] || keys['S'] ||
-            keys['ArrowLeft'] || keys['a'] || keys['A'] ||
-            keys['ArrowRight'] || keys['d'] || keys['D'];
+        if (customApi && typeof customApi.drawWorldAvatar === 'function' && avatarData) {
+          const moving = c.isPlayer
+            ? (
+                Math.hypot(c.targetX - c.x, c.targetY - c.y) > 2 ||
+                keys['ArrowUp'] || keys['w'] || keys['W'] ||
+                keys['ArrowDown'] || keys['s'] || keys['S'] ||
+                keys['ArrowLeft'] || keys['a'] || keys['A'] ||
+                keys['ArrowRight'] || keys['d'] || keys['D']
+              )
+            : (typeof c.targetX === 'number' && Math.hypot(c.targetX - c.x, c.targetY - c.y) > 2);
 
           customApi.drawWorldAvatar(ctx, {
             x: c.x,
@@ -1393,7 +1484,8 @@
           ctx.font = '600 11px "Space Grotesk", monospace';
           const tw = ctx.measureText(c.name).width;
           const pw = tw + 12;
-          ctx.fillStyle = '#000000';
+
+          ctx.fillStyle = c.isPlayer ? '#000000' : 'rgba(255,255,255,0.94)';
           ctx.strokeStyle = '#000000';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
@@ -1401,13 +1493,14 @@
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = c.isPlayer ? '#ffffff' : '#000000';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(c.name, 0, 34);
 
           if (c.bubble && c.bubbleTimer > 0) {
-            drawBubble(ctx, c.bubble, 0, -40, false);
+            const visibleText = canHear ? c.bubble : '...';
+            drawBubble(ctx, visibleText, 0, -40, !canHear);
           }
           ctx.restore();
         } else {
@@ -1427,7 +1520,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       6. GESTIÓN DE SALAS Y CHAT FLOTANTE POR PROXIMIDAD
+       6. GESTIÓN DE SALAS Y CHAT FLOTANTE
     ------------------------------------------------------------------------- */
     function enterRoom(roomId) {
       if (!Array.isArray(rooms) || rooms.length === 0) {
@@ -1440,7 +1533,6 @@
       if (!room) return;
 
       currentRoomId = room.id;
-      const bounds = room.walkBounds || { minX: 120, maxX: 1280, minY: 430, maxY: 740 };
       const spawn = room.spawn || { x: 700, y: 560 };
 
       document.getElementById('topRoomName').textContent = room.name;
@@ -1450,28 +1542,23 @@
       player.targetX = player.x;
       player.targetY = player.y;
 
-      activeBots = roomBots
-        .filter(b => b.room === room.id)
-        .map((b, i) => {
-          const bx = Math.max(bounds.minX + 60, Math.min(bounds.maxX - 60, bounds.minX + 140 + i * 260));
-          const by = Math.max(bounds.minY + 20, Math.min(bounds.maxY - 20, bounds.minY + 45 + (i % 2) * 65));
-          return {
-            ...b,
-            x: bx,
-            y: by,
-            targetX: bx,
-            targetY: by,
-            bubble: '',
-            bubbleTimer: 0,
-            isPlayer: false
-          };
-        });
+      activeBots = [];
+      document.getElementById('topOnlineCount').textContent = `1 online`;
 
-      document.getElementById('topOnlineCount').textContent = `${1 + activeBots.length} online`;
+      if (firebaseReady && db && auth && auth.currentUser) {
+        db.collection('players').doc(auth.currentUser.uid).set({
+          roomId: currentRoomId,
+          x: player.x,
+          y: player.y,
+          lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+      }
 
       const feed = document.getElementById('chatFeed');
-      feed.innerHTML = '';
-      addSystemChat(`Entraste a ${room.name}`);
+      if (feed) {
+        feed.innerHTML = '';
+        addSystemChat(`Entraste a ${room.name}`);
+      }
     }
 
     function addSystemChat(msg) {
@@ -1535,16 +1622,6 @@
         window.lucide.createIcons();
       }
     }
-
-    setInterval(() => {
-      if (activeBots.length === 0 || !isWorldInitialized) return;
-      const bot = activeBots[Math.floor(Math.random() * activeBots.length)];
-      const msg = bot.phrases[Math.floor(Math.random() * bot.phrases.length)];
-      bot.bubble = msg;
-      bot.bubbleTimer = 260;
-      const heardText = isNearPlayer(bot) ? msg : '...';
-      addChatMessage(bot.name, heardText, false);
-    }, 6000);
 
     /* -------------------------------------------------------------------------
        7. PERSONALIZACIÓN Y SALAS
@@ -1723,7 +1800,6 @@
       });
     }
 
-    // Arrancar de inmediato al cargar el DOM y con red de seguridad máxima de 4.5s
     if (document.readyState === 'loading') {
       window.addEventListener('DOMContentLoaded', startLoadingSequence);
     } else {
