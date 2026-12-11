@@ -500,6 +500,18 @@
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+      <!-- Selector de Idioma (Traducción automática de UI y Chat) -->
+      <div class="relative flex items-center">
+        <select id="languageSelector" onchange="applyLanguage(this.value)" aria-label="Cambiar idioma"
+          class="theme-surface-solid aero-gloss border rounded-full pl-2.5 pr-6 py-1.5 text-[11px] font-mono font-semibold focus:outline-none cursor-pointer shadow-sm">
+          <option value="es">🇪🇸 Español</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="ru">🇷🇺 Русский</option>
+        </select>
+      </div>
+
       <div class="relative flex items-center">
         <select id="themeSelector" onchange="applyTheme(this.value)" aria-label="Cambiar tema visual"
           class="theme-surface-solid aero-gloss border rounded-full pl-2.5 pr-6 py-1.5 text-[11px] font-mono font-semibold focus:outline-none cursor-pointer shadow-sm">
@@ -514,7 +526,7 @@
 
       <div class="flex items-center gap-1.5 theme-surface-solid aero-gloss border px-3 py-1.5 rounded-full text-xs font-mono shadow-sm">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span class="theme-muted hidden lg:inline">SALA:</span>
+        <span id="lblRoomPrefix" class="theme-muted hidden lg:inline">SALA:</span>
         <span id="topRoomName" class="font-bold">Pradera Verde</span>
         <span class="opacity-30">|</span>
         <span id="topOnlineCount" class="font-semibold">1 online</span>
@@ -522,12 +534,12 @@
 
       <button id="btnOpenPersonalizar" onclick="openCustomizeModal()" class="inline-flex items-center gap-1.5 theme-accent-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition-all shadow-sm hover:opacity-90 active:scale-95">
         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-        <span>Personalizarme</span>
+        <span id="lblPersonalizar">Personalizarme</span>
       </button>
 
       <button onclick="openRoomsModal()" class="inline-flex items-center gap-1.5 theme-surface-solid aero-gloss border px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition-all shadow-sm hover:opacity-85 active:scale-95">
         <i data-lucide="door-open" class="w-3.5 h-3.5"></i>
-        <span>Cambiar sala</span>
+        <span id="lblCambiarSala">Cambiar sala</span>
       </button>
     </div>
   </header>
@@ -561,38 +573,38 @@
     </div>
 
     <!-- VENTANA DE CHAT FLOTANTE -->
-    <aside id="floatingChatCard" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 w-[calc(100vw-1.5rem)] max-w-[310px] theme-surface aero-gloss border theme-border-strong rounded-2xl shadow-2xl z-20 flex flex-col overflow-hidden transition-all duration-300">
-      <div class="px-3.5 py-2.5 bg-neutral-950 text-white flex items-center justify-between border-b border-black">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-          <span class="font-mono text-xs font-bold tracking-wider uppercase">Chat Global</span>
-        </div>
-        <button type="button" onclick="toggleChatMinimize()" id="btnMinimizeChat" class="text-neutral-400 hover:text-white p-0.5 transition-colors" title="Minimizar / Expandir">
-          <i data-lucide="minus" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div id="chatBodyWrapper" class="flex flex-col">
-        <div id="chatFeed" class="h-44 sm:h-52 p-3 overflow-y-auto thin-scroll space-y-2 text-xs"></div>
-
-        <div class="px-2.5 py-1.5 border-t border-current/10 flex items-center gap-1">
-          <button type="button" onclick="sendQuickEmoji('🫐')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">🫐</button>
-          <button type="button" onclick="sendQuickEmoji('👋')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">👋</button>
-          <button type="button" onclick="sendQuickEmoji('✨')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">✨</button>
-          <button type="button" onclick="sendQuickEmoji('😂')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">😂</button>
-          <button type="button" onclick="sendQuickEmoji('🎨')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">🎨</button>
-        </div>
-
-        <form id="chatSendForm" class="p-2 border-t border-current/15 flex items-center gap-1.5">
-          <input id="chatMessageInput" type="text" maxlength="90" autocomplete="off" placeholder="Habla y diviértete..."
-            class="flex-1 min-w-0 bg-black/5 border border-current/20 focus:border-blue-500 focus:outline-none rounded-full px-3 py-1.5 text-xs font-sans" />
-          <button type="submit" class="w-8 h-8 rounded-full theme-accent-btn flex items-center justify-center flex-shrink-0 transition-transform active:scale-90" aria-label="Enviar">
-            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+    <aside id="floatingChatCard" style="background: rgba(255, 255, 255, 0.58); backdrop-filter: blur(12px);" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 w-[calc(100vw-1.5rem)] max-w-[310px] theme-surface aero-gloss border theme-border-strong rounded-2xl shadow-2xl z-20 flex flex-col overflow-hidden transition-all duration-300">
+        <div class="px-3.5 py-2.5 bg-neutral-950/85 text-white flex items-center justify-between border-b border-black/40">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+            <span class="font-mono text-xs font-bold tracking-wider uppercase">Chat Global</span>
+          </div>
+          <button type="button" onclick="toggleChatMinimize()" id="btnMinimizeChat" class="text-neutral-400 hover:text-white p-0.5 transition-colors" title="Minimizar / Expandir">
+            <i data-lucide="minus" class="w-4 h-4"></i>
           </button>
-        </form>
-      </div>
-    </aside>
-  </main>
+        </div>
+  
+        <div id="chatBodyWrapper" class="flex flex-col bg-white/35">
+          <div id="chatFeed" class="h-44 sm:h-52 p-3 overflow-y-auto thin-scroll space-y-2 text-xs"></div>
+  
+          <div class="px-2.5 py-1.5 border-t border-current/10 flex items-center gap-1 bg-white/25">
+            <button type="button" onclick="sendQuickEmoji('🫐')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">🫐</button>
+            <button type="button" onclick="sendQuickEmoji('👋')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">👋</button>
+            <button type="button" onclick="sendQuickEmoji('✨')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">✨</button>
+            <button type="button" onclick="sendQuickEmoji('😂')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">😂</button>
+            <button type="button" onclick="sendQuickEmoji('🎨')" class="hover:bg-black/10 px-1.5 py-0.5 rounded text-xs transition">🎨</button>
+          </div>
+  
+          <form id="chatSendForm" class="p-2 border-t border-current/15 flex items-center gap-1.5 bg-white/30">
+            <input id="chatMessageInput" type="text" maxlength="90" autocomplete="off" placeholder="Habla y diviértete..."
+              class="flex-1 min-w-0 bg-white/55 border border-current/20 focus:border-blue-500 focus:outline-none rounded-full px-3 py-1.5 text-xs font-sans text-neutral-900 placeholder:text-neutral-600" />
+            <button type="submit" class="w-8 h-8 rounded-full theme-accent-btn flex items-center justify-center flex-shrink-0 transition-transform active:scale-90" aria-label="Enviar">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+      </aside>
+  <!-- ... existing code ... -->
 
   <!-- =========================================================================
        5. MODAL CONTENEDOR DE PERSONALIZACIÓN
@@ -670,8 +682,198 @@
     }
 
     /* -------------------------------------------------------------------------
-       1. TEMAS VISUALES
+       1. TEMAS VISUALES + IDIOMAS Y TRADUCCIÓN AUTOMÁTICA DEL CHAT
     ------------------------------------------------------------------------- */
+    const I18N = {
+      es: {
+        roomPrefix: 'SALA:',
+        personalizar: 'Personalizarme',
+        cambiarSala: 'Cambiar sala',
+        chatGlobal: 'Chat Global',
+        chatPlaceholder: 'Habla y diviértete...',
+        blockedMsg: '🛡️ Mensaje bloqueado: no se permiten palabras o frases sexuales.'
+      },
+      en: {
+        roomPrefix: 'ROOM:',
+        personalizar: 'Customize me',
+        cambiarSala: 'Change room',
+        chatGlobal: 'Global Chat',
+        chatPlaceholder: 'Talk and have fun...',
+        blockedMsg: '🛡️ Message blocked: sexual words or phrases are not allowed.'
+      },
+      it: {
+        roomPrefix: 'STANZA:',
+        personalizar: 'Personalizzami',
+        cambiarSala: 'Cambia stanza',
+        chatGlobal: 'Chat Globale',
+        chatPlaceholder: 'Parla e divertiti...',
+        blockedMsg: '🛡️ Messaggio bloccato: non sono consentite parole o frasi sessuali.'
+      },
+      de: {
+        roomPrefix: 'RAUM:',
+        personalizar: 'Anpassen',
+        cambiarSala: 'Raum wechseln',
+        chatGlobal: 'Globaler Chat',
+        chatPlaceholder: 'Sprich und hab Spaß...',
+        blockedMsg: '🛡️ Nachricht blockiert: Sexuelle Wörter oder Sätze sind nicht erlaubt.'
+      },
+      ru: {
+        roomPrefix: 'КОМНАТА:',
+        personalizar: 'Настроить',
+        cambiarSala: 'Сменить комнату',
+        chatGlobal: 'Общий чат',
+        chatPlaceholder: 'Общайся и веселись...',
+        blockedMsg: '🛡️ Сообщение заблокировано: сексуальные слова и фразы запрещены.'
+      }
+    };
+
+    let currentLang = 'es';
+    const translationCache = new Map();
+
+    async function translateTextToCurrentLang(text) {
+      if (!text || currentLang === 'es' && /^[0-9\s\p{Emoji}]+$/u.test(text)) return text;
+      const clean = String(text).trim();
+      if (!clean) return clean;
+      // Si son solo emojis o símbolos cortos sin letras, devolver directo
+      if (!/\p{L}/u.test(clean)) return clean;
+
+      const cacheKey = `${currentLang}::${clean}`;
+      if (translationCache.has(cacheKey)) {
+        return translationCache.get(cacheKey);
+      }
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(currentLang)}&dt=t&q=${encodeURIComponent(clean)}`;
+        const res = await fetch(url);
+        if (!res.ok) return clean;
+        const data = await res.json();
+        const translated = Array.isArray(data?.[0])
+          ? data[0].map(part => part?.[0] || '').join('')
+          : clean;
+        const finalTxt = translated || clean;
+        translationCache.set(cacheKey, finalTxt);
+        return finalTxt;
+      } catch (e) {
+        return clean;
+      }
+    }
+
+    function applyLanguage(langKey) {
+      currentLang = I18N[langKey] ? langKey : 'es';
+      try { localStorage.setItem('book_social_lang', currentLang); } catch (e) {}
+
+      const dict = I18N[currentLang];
+      const elRoom = document.getElementById('lblRoomPrefix');
+      const elPers = document.getElementById('lblPersonalizar');
+      const elSala = document.getElementById('lblCambiarSala');
+      const elChat = document.getElementById('lblChatGlobal');
+      const elInput = document.getElementById('chatMessageInput');
+
+      if (elRoom) elRoom.textContent = dict.roomPrefix;
+      if (elPers) elPers.textContent = dict.personalizar;
+      if (elSala) elSala.textContent = dict.cambiarSala;
+      if (elChat) elChat.textContent = dict.chatGlobal;
+      if (elInput) elInput.placeholder = dict.chatPlaceholder;
+
+      // Re-traducir los mensajes visibles actuales en el chat al nuevo idioma
+      const bubbles = document.querySelectorAll('#chatFeed [data-raw-text]');
+      bubbles.forEach(async (bubbleEl) => {
+        const raw = bubbleEl.getAttribute('data-raw-text');
+        if (raw) {
+          bubbleEl.textContent = await translateTextToCurrentLang(raw);
+        }
+      });
+    }
+
+    (function restoreSavedLang() {
+      try {
+        const savedLang = localStorage.getItem('book_social_lang');
+        if (savedLang && I18N[savedLang]) {
+          currentLang = savedLang;
+          const sel = document.getElementById('languageSelector');
+          if (sel) sel.value = savedLang;
+          applyLanguage(savedLang);
+        }
+      } catch (e) {}
+    })();
+
+    /* -------------------------------------------------------------------------
+       FILTRO DE SEGURIDAD EN EL CHAT (BLOQUEO DE CONTENIDO SEXUAL)
+    ------------------------------------------------------------------------- */
+    const BLOCKED_SEXUAL_TERMS = [
+      // Español
+      'sexo', 'sexual', 'sexuales', 'pene', 'penes', 'vagina', 'vaginas',
+      'verga', 'pito', 'polla', 'chocha', 'panocha', 'concha', 'clitoris',
+      'tetas', 'chichis', 'senos', 'pezon', 'pezones', 'culo', 'nalgas',
+      'ano', 'anal', 'oral', 'mamada', 'chupada', 'paja', 'masturbar',
+      'masturbacion', 'eyacular', 'semen', 'esperma', 'orgasmo', 'cachondo',
+      'cachonda', 'caliente', 'calenturiento', 'horny', 'nude', 'nudes',
+      'desnudo', 'desnuda', 'desnudate', 'pack', 'packs', 'porno', 'porn',
+      'pornografia', 'xxx', 'hentai', 'erotico', 'erotica', 'follar',
+      'coger', 'cojer', 'tirar', 'coito', 'penetracion', 'violacion',
+      'violar', 'prostituta', 'puta', 'puto', 'perra', 'zorra', 'incesto',
+      'pedofilia', 'pedofilo', 'fetiche', 'bdsm', 'orgia', 'trio sexual',
+      'hacer el amor', 'tener relaciones', 'mandar fotos intimas',
+      // Inglés
+      'sex', 'penis', 'dick', 'cock', 'pussy', 'boobs', 'tits', 'nipple',
+      'asshole', 'blowjob', 'handjob', 'cum', 'jizz', 'orgasm', 'masturbate',
+      'pornography', 'fuck', 'fucking', 'bitch', 'slut', 'whore', 'rape',
+      // Italiano / Alemán / Ruso básicos
+      'sesso', 'cazzo', 'fica', 'tette', 'scopare', 'puttana',
+      'geschlechtsverkehr', 'schwanz', 'fotze', 'titten', 'ficken', 'hure',
+      'секс', 'пенис', 'вагина', 'хуй', 'пизда', 'сиськи', 'порно', 'трахать', 'шлюха'
+    ];
+
+    function normalizeForModeration(input) {
+      return String(input || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/0/g, 'o')
+        .replace(/1/g, 'i')
+        .replace(/3/g, 'e')
+        .replace(/4/g, 'a')
+        .replace(/5/g, 's')
+        .replace(/7/g, 't')
+        .replace(/@/g, 'a')
+        .replace(/\$/g, 's');
+    }
+
+    function containsSexualContent(message) {
+      const normalized = normalizeForModeration(message);
+      // Limpiar símbolos intercalados (ej. s.e.x.o o p-e-n-e)
+      const collapsedWords = normalized
+        .replace(/[^a-zа-яё0-9\s]/gi, '')
+        .replace(/(.)\1{2,}/g, '$1$1');
+
+      const tokens = collapsedWords.split(/\s+/).filter(Boolean);
+      const compactNoSpaces = collapsedWords.replace(/\s+/g, '');
+
+      for (const term of BLOCKED_SEXUAL_TERMS) {
+        const cleanTerm = normalizeForModeration(term);
+        if (cleanTerm.includes(' ')) {
+          if (collapsedWords.includes(cleanTerm)) return true;
+        } else {
+          if (tokens.includes(cleanTerm)) return true;
+          if (cleanTerm.length >= 4 && compactNoSpaces.includes(cleanTerm)) return true;
+        }
+      }
+      return false;
+    }
+
+    let securityNoticeTimer = null;
+    function showChatSecurityWarning() {
+      const box = document.getElementById('chatSecurityNotice');
+      if (!box) return;
+      const dict = I18N[currentLang] || I18N.es;
+      box.textContent = dict.blockedMsg;
+      box.classList.remove('hidden');
+      if (securityNoticeTimer) clearTimeout(securityNoticeTimer);
+      securityNoticeTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 4000);
+    }
+
     function applyTheme(themeKey) {
       document.body.setAttribute('data-theme', themeKey);
       try { localStorage.setItem('book_social_theme', themeKey); } catch (e) {}
@@ -970,31 +1172,62 @@
     }
 
     function initWorldIfNeeded() {
-      if (isWorldInitialized) {
-        connectRealtimePlayersIfAuthenticated();
-        setupLiveChat();
-        return;
-      }
+      if (isWorldInitialized) return;
       isWorldInitialized = true;
 
-      // Cargar avatar guardado
-      try {
-        const saved = localStorage.getItem('book_luizabeths_character_v1');
-        if (saved) {
-          const st = JSON.parse(saved);
-          player.customChar = st;
-          if (st.nickname) player.name = st.nickname;
-        }
-      } catch (e) {}
-
-      // Arrancar el juego
       resizeWorldCanvas();
       window.addEventListener('resize', resizeWorldCanvas);
       enterRoom('pradera');
       requestAnimationFrame(updateLoop);
 
-      // 🔥 CONECTAR A LOS JUGADORES EN TIEMPO REAL
-      connectRealtimePlayersIfAuthenticated();
+      // 🔥 SINCRONIZACIÓN MULTIJUGADOR
+      const user = auth ? auth.currentUser : null;
+      if (user) {
+        player.uid = user.uid;
+
+        // 1. Enviar nuestra posición y skin a Firestore cada 150ms
+        setInterval(() => {
+          if (!player.isPlayer || !db) return;
+          db.collection('players').doc(user.uid).set({
+            name: player.name,
+            x: player.x,
+            y: player.y,
+            roomId: currentRoomId,
+            avatarState: player.customChar || null,
+            lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(e => console.warn('Error sync:', e));
+        }, 150);
+
+        // 2. Escuchar a otros jugadores en tiempo real
+        db.collection('players').onSnapshot((snapshot) => {
+          const now = Date.now();
+          const others = [];
+          
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            if (doc.id === user.uid) return; // Ignorarnos a nosotros
+            if (!data.lastSeen) return;
+
+            // Si no se mueve en 15s, lo consideramos desconectado
+            const lastSeenMs = data.lastSeen.toMillis();
+            if (now - lastSeenMs > 15000) return;
+
+            if (data.roomId === currentRoomId) {
+              others.push({
+                id: doc.id,
+                name: data.name,
+                x: data.x,
+                y: data.y,
+                customChar: data.avatarState, // 👈 Aquí viaja la skin
+                isPlayer: false
+              });
+            }
+          });
+
+          activeBots = others;
+          document.getElementById('topOnlineCount').textContent = `${1 + activeBots.length} online`;
+        });
+      }
 
       setupLiveChat();
     }
@@ -1039,6 +1272,12 @@
           const input = document.getElementById('chatMessageInput');
           const text = input.value.trim();
           if (!text) return;
+
+          if (containsSexualContent(text)) {
+            showChatSecurityWarning();
+            input.value = '';
+            return;
+          }
 
           player.bubble = text;
           player.bubbleTimer = 260;
@@ -1100,7 +1339,7 @@
         tag: 'Pública',
         desc: 'Espacio abierto con pradera, lago y cielo despejado.',
         bgImageUrl: 'Spayn - Reebot 2027 Fondo 4.jpg',
-        walkBounds: { minX: 160, maxX: 1240, minY: 430, maxY: 750 },
+        walkBounds: { minX: 20, maxX: 1380, minY: 40, maxY: 790 },
         spawn: { x: 700, y: 580 }
       },
       {
@@ -1109,7 +1348,7 @@
         tag: 'Chill',
         desc: 'Zona tranquila para charlar, pasear y relajarse.',
         bgImageUrl: 'Spayn - Reebot 2027 Fondo 4.jpg',
-        walkBounds: { minX: 160, maxX: 1240, minY: 440, maxY: 740 },
+        walkBounds: { minX: 20, maxX: 1380, minY: 40, maxY: 790 },
         spawn: { x: 640, y: 560 }
       }
     ];
@@ -1139,6 +1378,16 @@
     const WORLD_H = 820;
     const SCENE_FILL_BOOST = 1.35;
     const HEAR_DISTANCE = 210;
+
+    // Límites libres para caminar por toda la imagen completa sin restricciones de zona
+    function getFreeWalkBounds() {
+      return {
+        minX: 22,
+        maxX: WORLD_W - 22,
+        minY: 38,
+        maxY: WORLD_H - 28
+      };
+    }
 
     const camera = {
       zoom: 1,
@@ -1374,8 +1623,7 @@
 
     function updateLoop() {
       const room = rooms.find(r => r.id === currentRoomId) || rooms[0];
-      const bounds = room.walkBounds || { minX: 45, maxX: WORLD_W - 45, minY: 420, maxY: WORLD_H - 55 };
-      const { minX, maxX, minY, maxY } = bounds;
+      const { minX, maxX, minY, maxY } = getFreeWalkBounds();
 
       camera.zoom += (camera.targetZoom - camera.zoom) * 0.14;
       const zoomBadge = document.getElementById('zoomBadge');
@@ -1452,22 +1700,15 @@
 
       allChars.forEach(c => {
         const canHear = isNearPlayer(c);
-        const avatarData =
-          c.customChar ||
-          (c.isPlayer && customApi && typeof customApi.getCharacterState === 'function'
-            ? customApi.getCharacterState()
-            : null);
+        const avatarData = c.customChar;
 
-        if (customApi && typeof customApi.drawWorldAvatar === 'function' && avatarData) {
-          const moving = c.isPlayer
-            ? (
-                Math.hypot(c.targetX - c.x, c.targetY - c.y) > 2 ||
-                keys['ArrowUp'] || keys['w'] || keys['W'] ||
-                keys['ArrowDown'] || keys['s'] || keys['S'] ||
-                keys['ArrowLeft'] || keys['a'] || keys['A'] ||
-                keys['ArrowRight'] || keys['d'] || keys['D']
-              )
-            : (typeof c.targetX === 'number' && Math.hypot(c.targetX - c.x, c.targetY - c.y) > 2);
+        if (avatarData && typeof customApi?.drawWorldAvatar === 'function') {
+          const moving =
+            Math.hypot(c.targetX - c.x, c.targetY - c.y) > 2 ||
+            keys['ArrowUp'] || keys['w'] || keys['W'] ||
+            keys['ArrowDown'] || keys['s'] || keys['S'] ||
+            keys['ArrowLeft'] || keys['a'] || keys['A'] ||
+            keys['ArrowRight'] || keys['d'] || keys['D'];
 
           customApi.drawWorldAvatar(ctx, {
             x: c.x,
@@ -1601,12 +1842,21 @@
         ? 'border border-black/20 text-neutral-900 px-3 py-1.5 rounded-2xl rounded-br-sm max-w-[85%] break-words font-medium backdrop-blur-sm'
         : 'border border-black/15 text-neutral-900 px-3 py-1.5 rounded-2xl rounded-bl-sm max-w-[85%] break-words backdrop-blur-sm';
       bubble.style.backgroundColor = tintBg;
+      bubble.setAttribute('data-raw-text', text);
       bubble.textContent = text;
 
       row.appendChild(nameSpan);
       row.appendChild(bubble);
       feed.appendChild(row);
       feed.scrollTop = feed.scrollHeight;
+
+      // Traducción automática al idioma activo del usuario (ej. si escriben en español y la web está en ruso)
+      translateTextToCurrentLang(text).then((translated) => {
+        if (bubble.isConnected && translated && translated !== bubble.textContent) {
+          bubble.textContent = translated;
+          feed.scrollTop = feed.scrollHeight;
+        }
+      });
     }
 
     let isChatMinimized = false;
@@ -1722,8 +1972,7 @@
       const sy = e.clientY - rect.top;
       const worldPos = screenToWorld(sx, sy);
 
-      const room = rooms.find(r => r.id === currentRoomId) || rooms[0];
-      const bounds = room.walkBounds || { minX: 45, maxX: WORLD_W - 45, minY: 420, maxY: WORLD_H - 55 };
+      const bounds = getFreeWalkBounds();
 
       if (isPointerOnPlayerHead(worldPos.x, worldPos.y)) {
         isDraggingPlayerHead = true;
@@ -1746,8 +1995,7 @@
       const sy = e.clientY - rect.top;
       const worldPos = screenToWorld(sx, sy);
 
-      const room = rooms.find(r => r.id === currentRoomId) || rooms[0];
-      const bounds = room.walkBounds || { minX: 45, maxX: WORLD_W - 45, minY: 420, maxY: WORLD_H - 55 };
+      const bounds = getFreeWalkBounds();
 
       player.x = Math.max(bounds.minX, Math.min(bounds.maxX, worldPos.x));
       player.y = Math.max(bounds.minY, Math.min(bounds.maxY, worldPos.y + 17 * CHAR_SCALE));
